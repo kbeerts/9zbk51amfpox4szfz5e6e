@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axxession — Visitor Lifecycle Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#42464D; --accent:#275788; --deep:#1D4268;
+  --blue-soft:#EEF3F8; --soft:#F4F5F6; --line:#E2E4E8; --muted:#787C84; --faint:#9AA0A8; --white:#FFFFFF;
+  --green:#006600; --gold:#CC9900; --red:#AA0000; --magenta:#990066;
+  --green-soft:rgba(0,102,0,.10); --gold-soft:rgba(204,153,0,.12);
+  --red-soft:rgba(170,0,0,.09); --magenta-soft:rgba(153,0,102,.09); --accent-soft:rgba(39,87,136,.10);
+  --shadow:0 1px 2px rgba(66,70,77,.05),0 6px 22px rgba(66,70,77,.06);
+  --radius:14px; --font:"Montserrat",-apple-system,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);color:var(--ink);background:var(--soft);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.tnum{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#cfd3d9;border-radius:8px;border:2px solid var(--soft)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Layout shell ---------- */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:248px;background:var(--deep);color:#dfe7f1;display:flex;flex-direction:column;flex-shrink:0;transition:width .22s ease}
+.app.collapsed .sidebar{width:64px}
+.brand{display:flex;align-items:center;gap:11px;padding:18px 16px 15px;white-space:nowrap;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand .mark{flex-shrink:0}
+.brand-text{display:flex;flex-direction:column;line-height:1.15;overflow:hidden}
+.brand .word{font-weight:700;letter-spacing:.14em;font-size:13.5px;color:#fff}
+.brand .product{font-size:10.5px;letter-spacing:.05em;color:#9bb5d4;font-weight:600;margin-top:3px;white-space:nowrap}
+.app.collapsed .brand-text{opacity:0;width:0}
+.nav-item.fav .fdot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin:auto}
+.nav{flex:1;overflow-y:auto;padding:6px 10px}
+.nav::-webkit-scrollbar-thumb{background:#34557d}
+.nav-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#7e9bbf;padding:14px 10px 6px;white-space:nowrap;overflow:hidden}
+.app.collapsed .nav-label{opacity:0;height:8px;padding:4px 0}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 11px;border-radius:10px;color:#c4d2e4;white-space:nowrap;overflow:hidden;font-size:13.5px;font-weight:500;margin-bottom:2px;transition:background .14s,color .14s}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-item.active{background:var(--accent);color:#fff}
+.nav-item .ic{flex-shrink:0;width:20px;height:20px;display:grid;place-items:center}
+.nav-item .lbl{transition:opacity .16s}
+.app.collapsed .nav-item .lbl{opacity:0;width:0}
+.nav-foot{padding:12px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:600;font-size:12px;flex-shrink:0}
+.nav-foot .who{font-size:12px;line-height:1.3}
+.nav-foot .who b{color:#fff;font-weight:600;display:block}
+.nav-foot .who span{color:#90a6c4}
+.app.collapsed .nav-foot .who{opacity:0;width:0}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 20px;flex-shrink:0}
+.hamb{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
+.hamb:hover{background:var(--soft);color:var(--ink)}
+.search{flex:1;max-width:440px;position:relative}
+.search input{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 14px 0 38px;font-family:inherit;font-size:13.5px;background:var(--soft);color:var(--ink)}
+.search input:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px var(--accent-soft)}
+.search .si{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none}
+.search-res{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);z-index:60;overflow:hidden;display:none}
+.search-res.open{display:block}
+.sr-item{padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--soft)}
+.sr-item:last-child{border-bottom:none}
+.sr-item:hover{background:var(--blue-soft)}
+.sr-item .sr-sub{color:var(--muted);font-size:11.5px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.icon-btn{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:var(--muted);position:relative}
+.icon-btn:hover{background:var(--soft);color:var(--ink)}
+.icon-btn .dot{position:absolute;top:7px;right:8px;width:7px;height:7px;background:var(--red);border-radius:50%;border:1.5px solid #fff}
+
+.favbar{background:#fff;border-bottom:1px solid var(--line);padding:8px 20px;display:flex;align-items:center;gap:8px;flex-shrink:0;overflow-x:auto}
+.fav-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-right:4px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--ink);white-space:nowrap}
+.chip:hover{border-color:#cdd2da;background:#fff}
+.chip .cdot{width:7px;height:7px;border-radius:50%}
+.chip.add{color:var(--muted);border-style:dashed}
+
+.canvas{flex:1;overflow-y:auto;padding:26px 30px 60px}
+.view-head{margin-bottom:22px}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:7px}
+.view-head h1{font-size:25px;font-weight:700;letter-spacing:-.01em}
+.view-head p.sub{color:var(--muted);margin-top:6px;font-size:13.5px;max-width:680px}
+
+/* ---------- Cards ---------- */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-h{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.card-h h3{font-size:14.5px;font-weight:700}
+.card-h .ch-sub{font-size:12px;color:var(--muted);font-weight:500}
+.card-b{padding:20px}
+.grid{display:grid;gap:18px}
+
+/* ---------- Metric strip ---------- */
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px}
+.metric{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;position:relative;overflow:hidden}
+.metric .m-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.metric .m-label{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.metric .m-val{font-size:30px;font-weight:700;line-height:1}
+.metric .m-foot{font-size:11.5px;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:5px}
+.metric .m-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center}
+.delta{font-weight:600}
+.delta.up{color:var(--green)} .delta.dn{color:var(--red)}
+
+/* ---------- Lifecycle spine ---------- */
+.spine-card{padding:26px 26px 22px}
+.spine{display:flex;align-items:flex-start;position:relative;margin:8px 0 4px}
+.spine-rail{position:absolute;top:23px;left:5%;right:5%;height:3px;background:var(--line);border-radius:3px;z-index:0}
+.spine-rail .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--accent),var(--deep));border-radius:3px;width:78%}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;z-index:1;padding:0 4px}
+.stage .node{width:46px;height:46px;border-radius:14px;background:#fff;border:2px solid var(--line);display:grid;place-items:center;color:var(--muted);transition:transform .15s, box-shadow .15s;margin-bottom:10px}
+.stage.done .node{border-color:var(--accent);background:var(--accent);color:#fff}
+.stage.active .node{border-color:var(--accent);background:#fff;color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
+.stage:hover .node{transform:translateY(-2px)}
+.stage .s-name{font-size:12.5px;font-weight:600}
+.stage .s-count{font-size:11px;color:var(--muted);margin-top:2px}
+.audit-thread{margin-top:18px;display:flex;align-items:center;gap:10px;padding:11px 16px;background:var(--blue-soft);border:1px solid #dde7f1;border-radius:11px;font-size:12.5px;color:var(--deep)}
+.audit-thread .at-ic{width:26px;height:26px;border-radius:8px;background:#fff;display:grid;place-items:center;color:var(--accent);flex-shrink:0}
+.audit-thread b{font-weight:700}
+
+/* ---------- Badges / status ---------- */
+.badge{display:inline-flex;align-items:center;gap:6px;height:23px;padding:0 9px;border-radius:7px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.badge .bd{width:6px;height:6px;border-radius:50%}
+.b-green{background:var(--green-soft);color:var(--green)} .b-green .bd{background:var(--green)}
+.b-gold{background:var(--gold-soft);color:#9a7400} .b-gold .bd{background:var(--gold)}
+.b-red{background:var(--red-soft);color:var(--red)} .b-red .bd{background:var(--red)}
+.b-magenta{background:var(--magenta-soft);color:var(--magenta)} .b-magenta .bd{background:var(--magenta)}
+.b-muted{background:var(--soft);color:var(--muted)} .b-muted .bd{background:var(--faint)}
+.b-accent{background:var(--accent-soft);color:var(--accent)} .b-accent .bd{background:var(--accent)}
+
+/* ---------- Exceptions / activity list ---------- */
+.exc{display:flex;align-items:center;gap:14px;padding:13px 6px;border-bottom:1px solid var(--soft)}
+.exc:last-child{border-bottom:none}
+.exc .ex-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+.exc .ex-body{flex:1;min-width:0}
+.exc .ex-body .t{font-size:13px;font-weight:600}
+.exc .ex-body .d{font-size:12px;color:var(--muted)}
+.exc .ex-time{font-size:11.5px;color:var(--faint);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:9px;font-size:12.5px;font-weight:600;background:var(--accent);color:#fff;border:1px solid var(--accent);transition:background .14s}
+.btn:hover{background:var(--deep);border-color:var(--deep)}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{background:var(--soft);border-color:#cdd2da}
+.btn.sm{height:29px;padding:0 11px;font-size:11.5px}
+.btn.danger{background:var(--red);border-color:var(--red)} .btn.danger:hover{background:#8a0000}
+.btn.magenta{background:var(--magenta);border-color:var(--magenta)} .btn.magenta:hover{background:#7a0052}
+
+/* ---------- Directory / table ---------- */
+.toolbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.toolbar .seg{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.toolbar .seg button{height:28px;padding:0 12px;border-radius:7px;font-size:12px;font-weight:600;color:var(--muted)}
+.toolbar .seg button.on{background:#fff;color:var(--accent);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.mini-search{position:relative;flex:1;min-width:180px;max-width:300px}
+.mini-search input{width:100%;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px 0 30px;font-family:inherit;font-size:12.5px;background:var(--soft)}
+.mini-search input:focus{outline:none;border-color:var(--accent);background:#fff}
+.mini-search .si{position:absolute;left:9px;top:8px;color:var(--faint)}
+.sel-info{font-size:12px;color:var(--accent);font-weight:600;display:flex;align-items:center;gap:8px}
+
+.vtable{width:100%}
+.vt-head{display:grid;grid-template-columns:34px 2.4fr 1.7fr 1.5fr 1fr 1.2fr;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:700;background:#fcfcfd}
+.vt-head .sortable{cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.vt-head .sortable:hover{color:var(--ink)}
+.vlist{height:520px;overflow-y:auto;position:relative}
+.vrow-layer{position:absolute;left:0;right:0;top:0}
+.vrow{display:grid;grid-template-columns:34px 2.4fr 1.7fr 1.5fr 1fr 1.2fr;gap:10px;align-items:center;padding:0 18px;height:54px;border-bottom:1px solid var(--soft);cursor:pointer}
+.vrow:hover{background:var(--blue-soft)}
+.vrow.sel{background:var(--accent-soft)}
+.vrow .who{display:flex;align-items:center;gap:11px;min-width:0}
+.vrow .who .av{width:32px;height:32px;border-radius:9px;background:var(--blue-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:11.5px;flex-shrink:0}
+.vrow .who .nm{min-width:0}
+.vrow .who .nm b{font-size:13px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrow .who .nm span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.vrow .cell{font-size:12.5px;color:var(--ink);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrow .cell.sub{color:var(--muted)}
+.cbox{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);display:grid;place-items:center;background:#fff}
+.cbox.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.list-foot{padding:11px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+
+/* ---------- Visit record ---------- */
+.record-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:start}
+.rec-head{display:flex;align-items:center;gap:16px;padding:20px;border-bottom:1px solid var(--line)}
+.rec-head .ravatar{width:58px;height:58px;border-radius:15px;background:var(--blue-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:20px;flex-shrink:0}
+.rec-head h2{font-size:19px;font-weight:700}
+.rec-head .meta{color:var(--muted);font-size:12.5px;margin-top:2px}
+.tl{padding:10px 22px 18px}
+.tl-item{display:flex;gap:14px;position:relative;padding-bottom:4px}
+.tl-item .tl-line{position:absolute;left:16px;top:30px;bottom:-2px;width:2px;background:var(--line)}
+.tl-item:last-child .tl-line{display:none}
+.tl-item .tl-node{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;z-index:1;background:#fff;border:2px solid var(--line);color:var(--muted)}
+.tl-item.done .tl-node{background:var(--accent);border-color:var(--accent);color:#fff}
+.tl-item.human .tl-node{background:var(--magenta);border-color:var(--magenta);color:#fff}
+.tl-item.alert .tl-node{background:var(--red);border-color:var(--red);color:#fff}
+.tl-item .tl-body{padding:5px 0 18px;flex:1;min-width:0}
+.tl-item .tl-body .tt{font-size:13.5px;font-weight:600}
+.tl-item .tl-body .td{font-size:12px;color:var(--muted);margin-top:2px}
+.tl-item .tl-body .tw{font-size:11px;color:var(--faint);margin-top:4px}
+.kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--soft);font-size:13px}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:600;text-align:right}
+.zone-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:var(--soft);border:1px solid var(--line);font-size:12px;font-weight:600;margin:0 6px 6px 0}
+.zone-pill.no{color:var(--muted);opacity:.6}
+.rec-actions{display:flex;gap:8px;flex-wrap:wrap;padding:16px 20px;border-top:1px solid var(--line)}
+
+/* ---------- Reception console ---------- */
+.recep-grid{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
+.queue-item{display:flex;align-items:center;gap:13px;padding:13px 16px;border-bottom:1px solid var(--soft)}
+.queue-item:last-child{border-bottom:none}
+.queue-item .qa{width:38px;height:38px;border-radius:11px;background:var(--blue-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:13px;flex-shrink:0}
+.queue-item .qb{flex:1;min-width:0}
+.queue-item .qb b{font-size:13.5px;font-weight:600}
+.queue-item .qb .qs{font-size:12px;color:var(--muted)}
+.scrub-card{padding:20px}
+.scrub-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.scrub-val{font-size:34px;font-weight:700;line-height:1}
+.scrub-val small{font-size:13px;color:var(--muted);font-weight:600}
+.scrub-time{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.bars{display:flex;align-items:flex-end;gap:3px;height:90px;margin:14px 0 6px}
+.bar{flex:1;background:var(--blue-soft);border-radius:3px 3px 0 0;transition:background .12s;min-height:3px}
+.bar.cur{background:var(--accent)}
+.bar.past{background:#cdd9e8}
+input[type=range]{width:100%;-webkit-appearance:none;height:5px;border-radius:5px;background:var(--line);outline:none;margin-top:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid #fff}
+
+/* ---------- Kiosk Studio ---------- */
+.kiosk-grid{display:grid;grid-template-columns:300px 1fr 380px;gap:18px;align-items:start}
+.step-list{display:flex;flex-direction:column;gap:2px}
+.step{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;margin-bottom:8px;transition:border-color .14s}
+.step.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.step.off{opacity:.5}
+.step .s-grab{color:var(--faint);cursor:pointer;display:flex;flex-direction:column;gap:1px}
+.step .s-num{width:24px;height:24px;border-radius:7px;background:var(--blue-soft);color:var(--accent);display:grid;place-items:center;font-size:11px;font-weight:700;flex-shrink:0}
+.step .s-info{flex:1;min-width:0;cursor:pointer}
+.step .s-info b{font-size:12.5px;font-weight:600;display:block}
+.step .s-info span{font-size:11px;color:var(--muted)}
+.toggle{width:34px;height:20px;border-radius:11px;background:var(--line);position:relative;transition:background .15s;flex-shrink:0}
+.toggle.on{background:var(--accent)}
+.toggle .kn{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.toggle.on .kn{left:16px}
+.step .s-move{display:flex;flex-direction:column}
+.step .s-move button{color:var(--faint);height:13px;display:grid;place-items:center}
+.step .s-move button:hover{color:var(--accent)}
+
+.cfg-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--soft)}
+.cfg-row:last-child{border-bottom:none}
+.cfg-row .cfg-l b{font-size:13px;font-weight:600;display:block}
+.cfg-row .cfg-l span{font-size:11.5px;color:var(--muted)}
+.field{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 11px;font-family:inherit;font-size:13px;background:#fff;color:var(--ink)}
+.field:focus{outline:none;border-color:var(--accent)}
+textarea.field{height:auto;padding:9px 11px;resize:vertical}
+
+/* device */
+.device-wrap{position:sticky;top:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+.device{width:340px;height:454px;background:#10243b;border-radius:30px;padding:14px;box-shadow:0 20px 50px rgba(16,36,59,.35);position:relative}
+.device .cam{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:#33506f;z-index:2}
+.screen{width:100%;height:100%;background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.ks-top{height:8px;background:linear-gradient(90deg,var(--accent),var(--deep))}
+.ks-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 24px;gap:14px;overflow-y:auto}
+.ks-body .ring{margin-bottom:4px}
+.ks-h{font-size:19px;font-weight:700;color:var(--ink);line-height:1.25}
+.ks-p{font-size:12.5px;color:var(--muted)}
+.ks-btn{width:100%;height:46px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.ks-btn.ghost{background:var(--blue-soft);color:var(--accent)}
+.ks-input{width:100%;height:44px;border:1.5px solid var(--line);border-radius:12px;text-align:center;font-size:18px;letter-spacing:.3em;font-weight:700;color:var(--ink);font-family:inherit}
+.ks-opt{width:100%;padding:13px;border:1.5px solid var(--line);border-radius:12px;font-size:13.5px;font-weight:600;color:var(--ink);background:#fff;display:flex;align-items:center;gap:10px}
+.ks-opt:hover{border-color:var(--accent);background:var(--blue-soft)}
+.ks-photo{width:120px;height:120px;border-radius:50%;background:var(--blue-soft);display:grid;place-items:center;color:var(--accent);border:3px dashed #bcd0e6}
+.ks-nda{font-size:11px;color:var(--muted);text-align:left;max-height:120px;overflow-y:auto;background:var(--soft);padding:12px;border-radius:10px;line-height:1.5}
+.ks-badge-print{width:150px;height:96px;border-radius:10px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);padding:10px;text-align:left;position:relative}
+.ks-q{width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:12.5px}
+.ks-q .qrow{display:flex;gap:8px;margin-top:8px}
+.ks-q .qrow button{flex:1;height:34px;border-radius:8px;border:1.5px solid var(--line);font-weight:600;font-size:12px}
+.device-cap{font-size:12px;color:var(--muted);text-align:center}
+.device-cap b{color:var(--ink)}
+
+/* ---------- Automation ---------- */
+.rule{display:flex;align-items:center;gap:14px;padding:15px 18px;border-bottom:1px solid var(--soft)}
+.rule:last-child{border-bottom:none}
+.rule .r-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex-shrink:0;background:var(--accent-soft);color:var(--accent)}
+.rule.human .r-ic{background:var(--magenta-soft);color:var(--magenta)}
+.rule .r-body{flex:1;min-width:0}
+.rule .r-body .rt{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rule .r-body .rd{font-size:12px;color:var(--muted);margin-top:3px}
+.rule .r-flow{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+.flow-tok{font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--soft);border:1px solid var(--line);color:var(--ink)}
+.flow-tok.trig{background:var(--blue-soft);color:var(--accent);border-color:#d4e2f0}
+.flow-tok.act{background:var(--green-soft);color:var(--green);border-color:rgba(0,102,0,.2)}
+.flow-arrow{color:var(--faint);font-size:11px}
+.r-fires{font-size:11px;color:var(--faint);text-align:right;white-space:nowrap}
+.r-fires b{display:block;font-size:18px;color:var(--ink);font-weight:700}
+
+/* ---------- Audit ---------- */
+.audit-row{display:grid;grid-template-columns:150px 30px 1.4fr 1.6fr 1fr;gap:14px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--soft);font-size:12.5px}
+.audit-row:hover{background:#fcfcfd}
+.audit-row .ts{color:var(--muted);font-variant-numeric:tabular-nums}
+.audit-row .actor-dot{width:26px;height:26px;border-radius:8px;display:grid;place-items:center}
+.actor-system{background:var(--accent-soft);color:var(--accent)}
+.actor-human{background:var(--magenta-soft);color:var(--magenta)}
+.actor-visitor{background:var(--soft);color:var(--muted)}
+.audit-row .a-action{font-weight:600}
+.audit-row .a-subj{color:var(--muted)}
+.audit-head{display:grid;grid-template-columns:150px 30px 1.4fr 1.6fr 1fr;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:700;background:#fcfcfd}
+.audit-row.live{background:linear-gradient(90deg,var(--accent-soft),transparent 60%);box-shadow:inset 3px 0 0 var(--accent)}
+.newtag{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.08em;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:middle}
+
+/* ---------- Invite button (persistent) ---------- */
+.btn-invite{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;border:1px solid var(--accent);box-shadow:0 1px 2px rgba(39,87,136,.25);white-space:nowrap}
+.btn-invite:hover{background:var(--deep);border-color:var(--deep)}
+
+/* ---------- Modal ---------- */
+.modal-overlay{position:fixed;inset:0;background:rgba(29,66,104,.45);display:none;align-items:flex-start;justify-content:center;z-index:9998;padding:46px 20px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.3);width:100%;max-width:600px;animation:modin .2s ease}
+@keyframes modin{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.modal-h{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:13px}
+.modal-h .mh-ic{width:40px;height:40px;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex-shrink:0}
+.modal-h h3{font-size:16.5px;font-weight:700}
+.modal-h .mh-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.modal-h .mclose{margin-left:auto;width:32px;height:32px;border-radius:8px;color:var(--muted);font-size:15px;display:grid;place-items:center}
+.modal-h .mclose:hover{background:var(--soft);color:var(--ink)}
+.modal-b{padding:22px 24px;display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.modal-b .full{grid-column:1/-1}
+.fld label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:6px}
+.fld.inline{display:flex;align-items:center;justify-content:space-between}
+.fld.inline label{margin:0}
+.modal-f{padding:15px 24px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.modal-f .mf-note{margin-right:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+select.field{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23787C84' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>") no-repeat right 11px center;padding-right:30px}
+.zonesel{display:flex;flex-wrap:wrap;gap:7px}
+.zsel{padding:6px 11px;border-radius:8px;border:1.5px solid var(--line);font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);background:#fff}
+.zsel.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+
+/* ---------- Invitations ---------- */
+.inv-head,.inv-row{display:grid;grid-template-columns:2fr 1.7fr 1fr 1.5fr 96px;gap:12px;align-items:center;padding:12px 18px}
+.inv-head{border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:700;background:#fcfcfd}
+.inv-row{border-bottom:1px solid var(--soft);cursor:pointer}
+.inv-row:hover{background:var(--blue-soft)}
+.import-card{display:flex;align-items:center;gap:14px;padding:16px 20px}
+.import-card .imp-ic{width:42px;height:42px;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex-shrink:0}
+
+/* ---------- Zone matrix ---------- */
+.site-pills{display:flex;gap:8px;flex-wrap:wrap}
+.site-pill{height:32px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:600;color:var(--muted)}
+.site-pill.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.matrix{width:100%;border-collapse:collapse}
+.matrix th,.matrix td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--soft);font-size:12.5px}
+.matrix th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);font-weight:700}
+.matrix thead th{border-bottom:1px solid var(--line)}
+.matrix td:first-child,.matrix th:first-child{text-align:left;font-weight:600;color:var(--ink)}
+.mcell{cursor:pointer;width:38px;height:30px;border-radius:8px;display:inline-grid;place-items:center;font-weight:700;font-size:11px;user-select:none}
+.mcell.yes{background:var(--green-soft);color:var(--green)}
+.mcell.esc{background:var(--gold-soft);color:#9a7400}
+.mcell.no{background:var(--soft);color:var(--faint)}
+
+/* ---------- Badging ---------- */
+.badge-grid{display:grid;grid-template-columns:330px 1fr;gap:24px;align-items:start}
+.id-badge{width:300px;border-radius:15px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+.id-badge .ib-top{height:8px;background:linear-gradient(90deg,var(--accent),var(--deep))}
+.id-badge .ib-body{padding:16px}
+.id-badge .ib-head{display:flex;justify-content:space-between;align-items:center}
+.id-badge .ib-photo{width:74px;height:74px;border-radius:12px;background:var(--blue-soft);color:var(--accent);display:grid;place-items:center;flex-shrink:0}
+.chip-panel .chip-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--soft);font-size:13px}
+.chip-panel .chip-row:last-child{border-bottom:none}
+.chip-panel .chip-row .ck{color:var(--muted)}
+.chip-panel .chip-row .cv{font-weight:600;font-variant-numeric:tabular-nums}
+.station{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--soft)}
+.station:last-child{border-bottom:none}
+.station .st-ic{width:36px;height:36px;border-radius:10px;background:var(--soft);color:var(--ink);display:grid;place-items:center;flex-shrink:0}
+@media (max-width:1180px){.badge-grid{grid-template-columns:1fr}}
+
+/* ---------- Drag & drop ---------- */
+.step{cursor:grab}
+.step .s-grab{color:var(--faint);cursor:grab;display:grid;place-items:center}
+.step.dragging,.ob-task.dragging{opacity:.4}
+.step.drag-over,.ob-task.drag-over{border-color:var(--accent);box-shadow:0 -2px 0 var(--accent)}
+.ob-task{cursor:grab}
+
+/* ---------- Templates row ---------- */
+.tpl-row{display:flex;gap:10px;flex-wrap:wrap}
+.tpl-chip{text-align:left;padding:11px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;min-width:150px}
+.tpl-chip:hover{border-color:#cdd2da}
+.tpl-chip.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-soft)}
+.tpl-chip b{font-size:13px;font-weight:600;display:block}
+.tpl-chip span{font-size:11.5px;color:var(--muted)}
+
+/* ---------- Onboarding ---------- */
+.onboard-grid{display:grid;grid-template-columns:280px 1fr 360px;gap:18px;align-items:start}
+.flow-card{padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;margin-bottom:9px;cursor:pointer}
+.flow-card:hover{border-color:#cdd2da}
+.flow-card.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.flow-card b{font-size:13px;font-weight:600;display:block}
+.flow-card .fc-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.flow-card .fc-meta{display:flex;align-items:center;gap:6px;margin-top:8px}
+.ob-task{display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;margin-bottom:8px}
+.ob-task .ot-ic{width:30px;height:30px;border-radius:8px;background:var(--blue-soft);color:var(--accent);display:grid;place-items:center;flex-shrink:0}
+.ob-task .ot-info{flex:1;min-width:0}
+.ob-task .ot-info b{font-size:12.5px;font-weight:600;display:block}
+.ob-task .ot-info span{font-size:11px;color:var(--muted)}
+.ob-task .ot-x{color:var(--faint);width:26px;height:26px;border-radius:7px;display:grid;place-items:center}
+.ob-task .ot-x:hover{background:var(--red-soft);color:var(--red)}
+.req-pill{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;cursor:pointer;border:1px solid var(--line)}
+.req-pill.on{background:var(--gold-soft);color:#9a7400;border-color:rgba(204,153,0,.3)}
+.req-pill.off{background:var(--soft);color:var(--muted)}
+.palette{display:flex;flex-wrap:wrap;gap:7px}
+.pal-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1.5px dashed var(--line);border-radius:9px;font-size:12px;font-weight:600;color:var(--muted);background:#fff}
+.pal-chip:hover{border-color:var(--accent);color:var(--accent)}
+/* home device preview */
+.home-screen .hs-head{background:linear-gradient(135deg,var(--accent),var(--deep));color:#fff;padding:20px 18px 16px;text-align:center}
+.home-screen .hs-head .hh-t{font-size:15px;font-weight:700;margin-top:8px}
+.home-screen .hs-head .hh-s{font-size:11.5px;opacity:.85;margin-top:3px}
+.home-screen .hs-body{padding:16px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;flex:1}
+.hs-prog{height:6px;border-radius:6px;background:#dfe7f1;overflow:hidden;margin:10px 0 2px}
+.hs-prog .pf{height:100%;background:var(--accent);border-radius:6px}
+.hs-task{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:12px}
+.hs-task .hc{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex-shrink:0;color:var(--green)}
+.hs-task.done .hc{background:var(--green);border-color:var(--green);color:#fff}
+.hs-task.done b{color:var(--muted);text-decoration:line-through}
+.hs-task .ht{flex:1}
+.hs-task .ht b{font-size:12px;font-weight:600;display:block}
+.hs-task .ht span{font-size:10.5px;color:var(--muted)}
+.hs-req{font-size:9px;font-weight:700;color:var(--gold)}
+
+/* ---------- Email editor ---------- */
+.email-grid{display:grid;grid-template-columns:280px 1fr;gap:18px;align-items:start}
+.em-item{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid var(--soft);cursor:pointer}
+.em-item:hover{background:var(--blue-soft)}
+.em-item.on{background:var(--accent-soft)}
+.em-item .emi-ic{width:32px;height:32px;border-radius:9px;background:var(--blue-soft);color:var(--accent);display:grid;place-items:center;flex-shrink:0}
+.em-item .emi-b{flex:1;min-width:0}
+.em-item .emi-b b{font-size:13px;font-weight:600;display:block}
+.em-item .emi-b span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.em-toolbar{display:flex;align-items:center;gap:4px;padding:8px;border:1px solid var(--line);border-bottom:none;border-radius:9px 9px 0 0;background:var(--soft);flex-wrap:wrap}
+.em-tb{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:var(--ink);font-size:13px;font-weight:700}
+.em-tb:hover{background:#fff}
+.em-tb-sep{width:1px;height:20px;background:var(--line);margin:0 3px}
+.em-body{border:1px solid var(--line);border-radius:0 0 9px 9px;padding:14px;min-height:200px;font-size:13.5px;line-height:1.6;outline:none}
+.em-body:focus{border-color:var(--accent)}
+.em-body p{margin:0 0 10px}
+.vtok{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:5px;padding:0 6px;font-size:12px;font-weight:600;font-family:var(--font)}
+.var-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.var-chip{font-size:11px;font-weight:600;padding:5px 9px;border-radius:7px;background:#fff;border:1px solid var(--line);color:var(--muted);font-family:var(--font)}
+.var-chip:hover{border-color:var(--accent);color:var(--accent)}
+.email-preview{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.ep-head{background:var(--deep);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:10px}
+.ep-subj{padding:13px 18px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px}
+.ep-body{padding:18px;font-size:13.5px;line-height:1.6;color:var(--ink)}
+.ep-body p{margin:0 0 10px}
+.ep-foot{padding:14px 18px;border-top:1px solid var(--line);font-size:11px;color:var(--faint);text-align:center}
+@media (max-width:1180px){.onboard-grid,.email-grid{grid-template-columns:1fr}}
+
+/* ---------- Tooltip ---------- */
+#tip{position:fixed;background:var(--ink);color:#fff;font-size:11.5px;font-weight:500;padding:6px 10px;border-radius:7px;pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s;z-index:9999;max-width:240px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#tip.show{opacity:1;transform:translateY(0)}
+#tip::after{content:"";position:absolute;bottom:-5px;left:var(--ax,50%);transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--ink);border-bottom:0}
+
+/* ---------- Toasts ---------- */
+#toasts{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:10px;z-index:9999}
+.toast{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:11px;box-shadow:0 8px 30px rgba(0,0,0,.14);padding:13px 16px;min-width:280px;max-width:360px;display:flex;gap:11px;align-items:flex-start;animation:tin .25s ease}
+.toast.green{border-left-color:var(--green)} .toast.red{border-left-color:var(--red)}
+.toast.gold{border-left-color:var(--gold)} .toast.magenta{border-left-color:var(--magenta)}
+.toast .ti{flex-shrink:0;margin-top:1px}
+.toast .tb b{font-size:13px;font-weight:600;display:block}
+.toast .tb span{font-size:12px;color:var(--muted)}
+@keyframes tin{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- Print (audit day-report) ---------- */
+#printArea{display:none}
+@media print{
+  .app{display:none !important}
+  #toasts,#tip,.modal-overlay{display:none !important}
+  #printArea{display:block !important;color:#1a1a1a;font-family:var(--font)}
+  @page{margin:16mm}
+}
+.rpt-head{display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--accent);padding-bottom:14px;margin-bottom:18px}
+.rpt-head .rt-word{font-weight:700;letter-spacing:.12em;font-size:16px;color:var(--deep)}
+.rpt-head .rt-sub{font-size:12px;color:#555}
+.rpt-meta{display:flex;gap:26px;margin-bottom:18px;font-size:12px;color:#333}
+.rpt-meta b{display:block;font-size:16px;color:#111}
+.rpt-table{width:100%;border-collapse:collapse;font-size:11px}
+.rpt-table th{text-align:left;border-bottom:1.5px solid #999;padding:6px 8px;text-transform:uppercase;letter-spacing:.04em;font-size:9.5px;color:#555}
+.rpt-table td{padding:6px 8px;border-bottom:1px solid #e5e5e5;vertical-align:top}
+.rpt-actor{font-weight:700;font-size:9px;padding:1px 6px;border-radius:4px}
+.rpt-actor.system{background:#e7eef6;color:#275788}
+.rpt-actor.human{background:#f6e7f0;color:#990066}
+.rpt-actor.visitor{background:#eee;color:#555}
+.rpt-sign{margin-top:20px;padding:12px 14px;border:1px solid #ccc;border-radius:8px;font-size:10.5px;color:#444;background:#fafafa}
+.rpt-sign b{color:#111}
+@media (max-width:1180px){
+  .metrics{grid-template-columns:repeat(3,1fr)}
+  .record-grid,.recep-grid{grid-template-columns:1fr}
+  .kiosk-grid{grid-template-columns:1fr}
+  .device-wrap{position:static}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="mark" id="brandMark"></span>
+      <div class="brand-text">
+        <span class="word">AXXESSION</span>
+        <span class="product">Visitor Management</span>
+      </div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="nav-foot">
+      <div class="avatar">RD</div>
+      <div class="who"><b>R. Decock</b><span>Security Operations</span></div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <button class="hamb" id="hamb" data-tip="Collapse menu" aria-label="Toggle menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="search">
+        <span class="si"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+        <input id="globalSearch" placeholder="Search visitors, hosts, sites, views…" autocomplete="off">
+        <div class="search-res" id="searchRes"></div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-invite" onclick="openInvite()" data-tip="Invite a visitor — available on every screen">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          Invite visitor
+        </button>
+        <button class="icon-btn" data-tip="3 overstays need attention" id="bellBtn">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="dot"></span>
+        </button>
+        <button class="icon-btn" data-tip="Help & shortcuts">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="favbar" id="favbar">
+      <span class="fav-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .587l3.668 7.431 8.2 1.193-5.934 5.785 1.401 8.168L12 18.896l-7.335 3.868 1.401-8.168L.132 9.211l8.2-1.193z"/></svg>Favourites</span>
+    </div>
+    <main class="canvas" id="canvas"></main>
+  </div>
+</div>
+
+<div class="modal-overlay" id="inviteModal" onclick="if(event.target===this)closeInvite()"></div>
+<div id="printArea"></div>
+<div id="tip"></div>
+<div id="toasts"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Axxession — Visitor Lifecycle Management (mockup)
+   Single-file, vanilla JS, in-memory state.
+   ============================================================ */
+
+/* ---------- tiny helpers ---------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const el = (tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
+const pad=n=>String(n).padStart(2,'0');
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- ring mark (logo) ---------- */
+function ringMark(size, color){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none">
+    <circle cx="16" cy="16" r="14" stroke="${color}" stroke-width="2.4"/>
+    <circle cx="16" cy="16" r="8.5" stroke="${color}" stroke-width="2.4"/>
+    <circle cx="16" cy="16" r="3" fill="${color}"/></svg>`;
+}
+$('#brandMark').innerHTML = ringMark(26,'#fff');
+
+/* ---------- icons ---------- */
+const I = {
+  lifecycle:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  visitors:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  reception:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg>',
+  kiosk:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>',
+  automation:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  audit:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>',
+  check:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>',
+  invite:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="m4 6 8 6 8-6"/></svg>',
+  register:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  screen:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  door:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17"/><circle cx="15" cy="12" r="1"/></svg>',
+  badge:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h3M15 12h3M6 16h12"/></svg>',
+  building:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01"/></svg>',
+  logout:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+  alert:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  bell:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+  clock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  bolt:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  user:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  camera:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+  print:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  plus:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  mail:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>',
+  grip:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
+  trash:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  home:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>'
+};
+
+/* ============================================================
+   DATA (synthetic but consistent)
+   ============================================================ */
+const FIRST=["Anouk","Lars","Émilie","Thomas","Sofie","Karim","Nadia","Bram","Yuki","Marco","Lena","Pieter","Aïcha","Daan","Clara","Hugo","Ines","Sven","Marta","Omar","Eva","Felix","Noor","Tom","Julie","Wout","Lina","Senne","Maya","Ruben","Tessa","Joris","Amal","Stijn","Greet","Bart","Lotte","Niels","Fien","Koen"];
+const LAST=["Janssens","Peeters","Maes","Jacobs","Mertens","Willems","Claes","Goossens","Wouters","De Smet","Dubois","Lambert","Martin","Vermeulen","Dupont","Lemaire","Moreau","Simon","Laurent","Hendrickx","Van Damme","Aerts","Michiels","Cools","Segers","De Wilde","Pauwels","Verhoeven","Smets","Bauwens"];
+const COMPANIES=["Northwind Logistics","Acme Robotics","Lumen Health","Delta Façade","Vortex Security","Helios Energy","Orbital Media","Brightline Pharma","Stark Audit BV","Greenfield Catering","Cobalt IT Services","Meridian Bank","Atlas Couriers","Verdant Cleaning","Pulse Telecom","Quanta Labs","Ridgeway Legal","Solace Interiors","Tideway Marine","Fenix Maintenance"];
+const HOSTS=["Dr. M. Verlinden","K. Sax","P. Dujardin","L. Okonkwo","S. Haddad","E. Vandenberghe","J. Moreels","A. Petrova","R. Deboeck","N. Aslan","T. Geens","C. Mbeki","F. Renard","H. Yilmaz","D. Coppens"];
+const SITES=["HQ Zaventem","Antwerp Plant","Ghent R&D","Liège DC","Brussels Tower","Hasselt Lab"];
+const PURPOSES=["Vendor meeting","Maintenance","Interview","Contractor works","Delivery","Audit","Training","Conference","IT support","Facility inspection","Catering","Client demo"];
+const TYPES=["Guest","Contractor","Vendor","Interviewee","VIP","Auditor","Delivery"];
+const ZONES=["Reception","Lobby","Meeting rooms L1","Cafeteria","Server room","Lab wing","Production floor","Executive L8","Loading bay","Parking"];
+
+const STATUS = {
+  expected:{label:"Expected",cls:"b-gold",dot:"gold",stage:2},
+  pending:{label:"Pending approval",cls:"b-gold",dot:"gold",stage:3},
+  onsite:{label:"On-site",cls:"b-green",dot:"green",stage:6},
+  overstay:{label:"Overstay",cls:"b-red",dot:"red",stage:6},
+  checkedout:{label:"Checked out",cls:"b-muted",dot:"muted",stage:7},
+  denied:{label:"Denied",cls:"b-red",dot:"red",stage:3},
+  overrule:{label:"Manual override",cls:"b-magenta",dot:"magenta",stage:6}
+};
+const STATUS_KEYS=["expected","expected","expected","onsite","onsite","onsite","onsite","checkedout","checkedout","checkedout","checkedout","pending","overstay","denied","overrule"];
+
+function genVisit(i){
+  const fn=pick(FIRST), ln=pick(LAST);
+  const status=pick(STATUS_KEYS);
+  const eh=rand(7,17), em=pick([0,15,30,45]);
+  const dur=rand(1,5);
+  const visit={
+    id:"VIS-"+String(100000+i),
+    fn, ln, name:fn+" "+ln,
+    company:pick(COMPANIES),
+    type:status==='overrule'?'VIP':pick(TYPES),
+    host:pick(HOSTS),
+    site:pick(SITES),
+    purpose:pick(PURPOSES),
+    status,
+    expIn:`${pad(eh)}:${pad(em)}`,
+    expOut:`${pad(Math.min(eh+dur,19))}:${pad(em)}`,
+    inAt: (status!=='expected'&&status!=='pending'&&status!=='denied')?`${pad(eh)}:${pad(rand(em,em+9)%60)}`:null,
+    outAt: status==='checkedout'?`${pad(Math.min(eh+dur,19))}:${pad(rand(0,40))}`:null,
+    badge: (status==='onsite'||status==='overstay'||status==='overrule'||status==='checkedout')?"BD-"+rand(4000,4999):null,
+    escort: ['Server room','Lab wing','Production floor'].includes(pick(ZONES)) ? (Math.random()<0.4):false,
+    nda: Math.random()<0.7,
+    zones: ZONES.filter(()=>Math.random()<0.35).slice(0,4),
+    initials:(fn[0]+ln[0]).toUpperCase()
+  };
+  if(visit.zones.length===0) visit.zones=["Reception","Lobby"];
+  return visit;
+}
+const VISITS = Array.from({length:2400}, (_,i)=>genVisit(i));
+
+/* metric counts derived */
+function counts(){
+  const c={expected:0,onsite:0,checkedout:0,overstay:0,flagged:0,pending:0,denied:0,overrule:0};
+  VISITS.forEach(v=>{
+    if(v.status==='expected')c.expected++;
+    if(v.status==='onsite')c.onsite++;
+    if(v.status==='overrule'){c.onsite++;c.overrule++;}
+    if(v.status==='checkedout')c.checkedout++;
+    if(v.status==='overstay'){c.overstay++;c.onsite++;}
+    if(v.status==='pending')c.pending++;
+    if(v.status==='denied')c.denied++;
+  });
+  c.flagged=c.pending+c.denied;
+  return c;
+}
+const C = counts();
+
+/* ============================================================
+   STATE + NAV
+   ============================================================ */
+const NAV=[
+  {id:"lifecycle",label:"Lifecycle",icon:I.lifecycle,group:"Overview"},
+  {id:"visitors",label:"Visitors",icon:I.visitors,group:"Overview"},
+  {id:"invitations",label:"Invitations",icon:I.invite,group:"Invite & screen"},
+  {id:"onboarding",label:"Onboarding",icon:I.register,group:"Invite & screen"},
+  {id:"screening",label:"Screening",icon:I.screen,group:"Invite & screen"},
+  {id:"reception",label:"Reception",icon:I.reception,group:"Operate"},
+  {id:"kiosk",label:"Kiosk Studio",icon:I.kiosk,group:"Operate"},
+  {id:"badging",label:"Badging",icon:I.badge,group:"Operate"},
+  {id:"emails",label:"Email templates",icon:I.mail,group:"Comms"},
+  {id:"zones",label:"Zone access",icon:I.door,group:"Govern"},
+  {id:"automation",label:"Automation",icon:I.automation,group:"Govern"},
+  {id:"audit",label:"Audit trail",icon:I.audit,group:"Govern"}
+];
+const state={
+  view:"lifecycle",
+  collapsed:false,
+  favourites:[{view:"reception",label:"Reception desk",dot:"var(--accent)"},{view:"visitors",label:"On-site now",dot:"var(--green)",filter:"onsite"},{view:"visitors",label:"Overstays",dot:"var(--red)",filter:"overstay"}],
+  dir:{q:"",filter:"all",sort:"exp",sel:new Set(),selectedId:null},
+  scrub:14,
+  kiosk:null
+};
+
+function buildNav(){
+  const nav=$('#nav'); nav.innerHTML='';
+  // Favourites (pinned views) in the blue menu
+  nav.appendChild(el('div','nav-label','Favourites'));
+  state.favourites.forEach(fav=>{
+    const a=el('a','nav-item fav');
+    a.innerHTML=`<span class="ic"><span class="fdot" style="background:${fav.dot}"></span></span><span class="lbl">${fav.label}</span>`;
+    a.dataset.tip=fav.label;
+    a.onclick=()=>{ if(fav.filter)state.dir.filter=fav.filter; go(fav.view); };
+    nav.appendChild(a);
+  });
+  // Product navigation, grouped
+  let lastG=null;
+  NAV.forEach(n=>{
+    if(n.group!==lastG){ nav.appendChild(el('div','nav-label',n.group)); lastG=n.group; }
+    const a=el('a','nav-item'+(state.view===n.id?' active':''));
+    a.innerHTML=`<span class="ic">${n.icon}</span><span class="lbl">${n.label}</span>`;
+    a.onclick=()=>go(n.id);
+    a.dataset.nav=n.id;
+    nav.appendChild(a);
+  });
+}
+function go(view){
+  state.view=view;
+  document.querySelectorAll('.nav-item').forEach(a=>a.classList.toggle('active',a.dataset.nav===view));
+  render();
+  $('#canvas').scrollTop=0;
+}
+function buildFav(){
+  const f=$('#favbar');
+  f.querySelectorAll('.chip').forEach(c=>c.remove());
+  state.favourites.forEach(fav=>{
+    const c=el('button','chip');
+    c.innerHTML=`<span class="cdot" style="background:${fav.dot}"></span>${fav.label}`;
+    c.onclick=()=>{ if(fav.filter){state.dir.filter=fav.filter;} go(fav.view); };
+    f.appendChild(c);
+  });
+  const add=el('button','chip add'); add.innerHTML=`${I.plus} Pin a view`;
+  add.onclick=()=>toast("Pin saved","This view is now in your favourites bar.","accent");
+  f.appendChild(add);
+}
+
+/* ============================================================
+   TOOLTIPS + TOASTS
+   ============================================================ */
+const tip=$('#tip');
+document.addEventListener('mouseover',e=>{
+  const t=e.target.closest('[data-tip]'); if(!t)return;
+  tip.textContent=t.getAttribute('data-tip');
+  const r=t.getBoundingClientRect();
+  tip.classList.add('show');
+  const tw=tip.offsetWidth, th=tip.offsetHeight;
+  let left=r.left+r.width/2-tw/2;
+  left=Math.max(8,Math.min(left,innerWidth-tw-8));
+  tip.style.left=left+'px';
+  tip.style.top=(r.top-th-9)+'px';
+  tip.style.setProperty('--ax',(r.left+r.width/2-left)+'px');
+});
+document.addEventListener('mouseout',e=>{ if(e.target.closest('[data-tip]')) tip.classList.remove('show'); });
+document.addEventListener('click',()=>tip.classList.remove('show'),true);
+
+function toast(title,msg,kind="accent",icon){
+  const t=el('div','toast '+(kind==='accent'?'':kind));
+  const ic=icon|| (kind==='green'?I.check:kind==='red'?I.alert:kind==='magenta'?I.user:I.bell);
+  const col=kind==='green'?'var(--green)':kind==='red'?'var(--red)':kind==='magenta'?'var(--magenta)':kind==='gold'?'var(--gold)':'var(--accent)';
+  t.innerHTML=`<span class="ti" style="color:${col}">${ic}</span><div class="tb"><b>${title}</b><span>${msg}</span></div>`;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{t.style.transition='opacity .3s,transform .3s';t.style.opacity='0';t.style.transform='translateX(20px)';setTimeout(()=>t.remove(),300);},3600);
+}
+
+/* live audit trail — real actions append here */
+const ME="R. Decock";
+function nowHMS(){const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());}
+function logAudit(type,who,action,sub,vid){
+  AUDIT.unshift({ts:'Today '+nowHMS(),type,who,action,sub:sub||'',vid:vid||'—',live:true});
+  if(state.view==='audit') renderAudit();
+}
+
+/* ============================================================
+   SHELL events
+   ============================================================ */
+$('#hamb').onclick=()=>{ state.collapsed=!state.collapsed; $('#app').classList.toggle('collapsed',state.collapsed); };
+$('#bellBtn').onclick=()=>{ state.dir.filter='overstay'; go('visitors'); };
+
+/* global search */
+const gs=$('#globalSearch'), sr=$('#searchRes');
+gs.addEventListener('input',()=>{
+  const q=gs.value.trim().toLowerCase();
+  if(!q){sr.classList.remove('open');return;}
+  const views=NAV.filter(n=>n.label.toLowerCase().includes(q)).map(n=>({type:'view',n}));
+  const vis=VISITS.filter(v=>v.name.toLowerCase().includes(q)||v.company.toLowerCase().includes(q)||v.id.toLowerCase().includes(q)).slice(0,6);
+  let html='';
+  views.forEach(x=>html+=`<div class="sr-item" data-go="${x.n.id}"><span style="color:var(--accent)">${x.n.icon}</span><div><div>${x.n.label}</div><div class="sr-sub">Go to view</div></div></div>`);
+  vis.forEach(v=>html+=`<div class="sr-item" data-visit="${v.id}"><span class="av" style="width:26px;height:26px;border-radius:7px;background:var(--blue-soft);color:var(--accent);display:grid;place-items:center;font-size:10px;font-weight:600">${v.initials}</span><div><div>${v.name} <span class="badge ${STATUS[v.status].cls}" style="margin-left:4px"><span class="bd"></span>${STATUS[v.status].label}</span></div><div class="sr-sub">${v.company} · ${v.id}</div></div></div>`);
+  sr.innerHTML=html||`<div class="sr-item" style="color:var(--muted)">No matches for "${q}"</div>`;
+  sr.classList.add('open');
+});
+sr.addEventListener('click',e=>{
+  const it=e.target.closest('.sr-item'); if(!it)return;
+  if(it.dataset.go) go(it.dataset.go);
+  else if(it.dataset.visit){ state.dir.selectedId=it.dataset.visit; openRecord(it.dataset.visit); }
+  sr.classList.remove('open'); gs.value='';
+});
+document.addEventListener('click',e=>{ if(!e.target.closest('.search')) sr.classList.remove('open'); });
+
+/* ============================================================
+   VIEW: LIFECYCLE
+   ============================================================ */
+const SPINE=[
+  {k:"invite",name:"Invite",icon:I.invite},
+  {k:"register",name:"Pre-register",icon:I.register},
+  {k:"screen",name:"Screen",icon:I.screen},
+  {k:"checkin",name:"Check-in",icon:I.door},
+  {k:"badge",name:"Badge",icon:I.badge},
+  {k:"onsite",name:"On-site",icon:I.building},
+  {k:"checkout",name:"Check-out",icon:I.logout}
+];
+function spineCounts(){
+  return [rand(40,60),rand(30,45),C.pending+C.denied, C.onsite+C.checkedout, C.onsite+C.checkedout, C.onsite, C.checkedout];
+}
+function renderLifecycle(){
+  const cv=$('#canvas');
+  const sc=spineCounts();
+  const m=[
+    {label:"Expected today",val:C.expected,ic:I.clock,col:"var(--gold)",bg:"var(--gold-soft)",foot:`<span class="delta up">▲ 12</span> vs yesterday`},
+    {label:"On-site now",val:C.onsite,ic:I.building,col:"var(--green)",bg:"var(--green-soft)",foot:`across 6 sites`},
+    {label:"Checked out",val:C.checkedout,ic:I.logout,col:"var(--muted)",bg:"var(--soft)",foot:`avg visit 2h 14m`},
+    {label:"Overstays",val:C.overstay,ic:I.alert,col:"var(--red)",bg:"var(--red-soft)",foot:`<span class="delta dn">needs action</span>`},
+    {label:"Awaiting approval",val:C.pending,ic:I.screen,col:"var(--gold)",bg:"var(--gold-soft)",foot:`${C.denied} denied by screening`}
+  ];
+  cv.innerHTML=`
+  <div class="view-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px">
+    <div>
+      <div class="eyebrow">Visitor Lifecycle Management</div>
+      <h1>Today across the estate</h1>
+      <p class="sub">Every visit governed from invitation to check-out, with a tamper-evident trail. <b style="color:var(--accent)">Blue</b> marks system automation; <b style="color:var(--magenta)">magenta</b> marks a human override.</p>
+    </div>
+    <button class="btn-invite" onclick="openInvite()">${userPlus} Invite visitor</button>
+  </div>
+  <div class="metrics">
+    ${m.map(x=>`<div class="metric"><div class="m-top"><span class="m-label">${x.label}</span><span class="m-ic" style="background:${x.bg};color:${x.col}">${x.ic}</span></div><div class="m-val tnum">${x.val}</div><div class="m-foot">${x.foot}</div></div>`).join('')}
+  </div>
+
+  <div class="card spine-card" style="margin-bottom:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div><div class="eyebrow" style="margin-bottom:3px">The visitor spine</div><h3 style="font-size:15px;font-weight:700">Invite → Pre-register → Screen → Check-in → Badge → On-site → Check-out</h3></div>
+      <button class="btn ghost sm" onclick="go('visitors')">Open directory</button>
+    </div>
+    <div class="spine">
+      <div class="spine-rail"><div class="fill"></div></div>
+      ${SPINE.map((s,i)=>{
+        const cls = i<5?'done': i===5?'active':'';
+        return `<div class="stage ${cls}" data-tip="${stageTip(s.k)}"><div class="node">${s.icon}</div><div class="s-name">${s.name}</div><div class="s-count tnum">${sc[i]} active</div></div>`;
+      }).join('')}
+    </div>
+    <div class="audit-thread">
+      <span class="at-ic">${I.audit}</span>
+      <div><b>One unified audit trail</b> runs beneath every stage — trace a single visitor from invited → screened → badged → on-site zones → checked-out & badge revoked. <a style="color:var(--accent);font-weight:600;cursor:pointer" onclick="go('audit')">View the trail →</a></div>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1.5fr 1fr">
+    <div class="card">
+      <div class="card-h"><h3>Needs attention</h3><span class="ch-sub">live exceptions</span><button class="btn ghost sm" style="margin-left:auto" onclick="go('reception')">Reception</button></div>
+      <div class="card-b" style="padding:8px 18px">${renderExceptions()}</div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Recent activity</h3><span class="ch-sub">live audit feed</span><button class="btn ghost sm" style="margin-left:auto" onclick="go('audit')">Full trail →</button></div>
+      <div class="card-b" style="padding:8px 18px">${renderActivity()}</div>
+    </div>
+  </div>`;
+}
+function stageTip(k){
+  return ({
+    invite:"Hosts invite visitors or bulk-import from a meeting. Pre-fill known details.",
+    register:"Visitor confirms identity, vehicle, NDA and health/safety before arrival.",
+    screen:"Automated watchlist & denied-party screening; approval routing for flagged visits.",
+    checkin:"Kiosk or reception: ID verification, photo capture, agreements signed.",
+    badge:"Issue a temporary credential bound to the visit (handoff to the credential product).",
+    onsite:"Active visit: granted zones, escort rules, host notified, live headcount for mustering.",
+    checkout:"Sign-out, badge revoked & sanitised, overstays auto-handled, record archived."
+  })[k];
+}
+function renderExceptions(){
+  const items=[
+    {ic:I.alert,col:"var(--red)",bg:"var(--red-soft)",t:"Overstay — L. Maes (Acme Robotics)",d:"Expected out 14:30 · still on-site · host Dr. M. Verlinden",time:"+47m",act:"checkout"},
+    {ic:I.screen,col:"var(--gold)",bg:"var(--gold-soft)",t:"Approval pending — O. Lambert (Stark Audit)",d:"Auditor · Server room requested · awaiting host approval",time:"5m",act:"approve"},
+    {ic:I.user,col:"var(--magenta)",bg:"var(--magenta-soft)",t:"Manual override — VIP fast-track applied",d:"Reception skipped screening for D. Coppens (Meridian Bank)",time:"12m",act:"view"},
+    {ic:I.badge,col:"var(--red)",bg:"var(--red-soft)",t:"Lost badge reported — BD-4821",d:"Auto-revoked & added to blocklist · re-encode queued",time:"18m",act:"reissue"}
+  ];
+  return items.map(x=>`<div class="exc">
+    <span class="ex-ic" style="background:${x.bg};color:${x.col}">${x.ic}</span>
+    <div class="ex-body"><div class="t">${x.t}</div><div class="d">${x.d}</div></div>
+    <span class="ex-time">${x.time}</span>
+    <button class="btn sm ${x.act==='checkout'?'danger':x.act==='view'?'ghost':''}" onclick="excAct('${x.act}','${x.t.replace(/'/g,'')}')">${({checkout:'Check out',approve:'Approve',view:'Review',reissue:'Re-issue'})[x.act]}</button>
+  </div>`).join('');
+}
+window.excAct=(act,who)=>{
+  const map={checkout:["green","Visitor checked out","Badge revoked and access removed."],
+    approve:["green","Visit approved","Host notified; access granted for requested zones."],
+    view:["magenta","Override reviewed","Logged to the audit trail with operator + reason."],
+    reissue:["accent","Re-issue queued","New badge encoded; identity binding preserved."]};
+  const alog={checkout:['human',ME,'Checked out overstay visitor'],approve:['human',ME,'Approved pending visit'],view:['human',ME,'Reviewed human override'],reissue:['system','Automation','Re-issued lost badge']}[act];
+  const [k,t,m]=map[act]; toast(t,m,k);
+  if(alog) logAudit(alog[0],alog[1],alog[2], who, '—');
+};
+function renderActivity(){
+  const dotc={system:'var(--accent)',human:'var(--magenta)',visitor:'var(--faint)'};
+  return AUDIT.slice(0,7).map(a=>{
+    const time=(a.ts||'').replace('Today ','').slice(0,5);
+    return `<div class="exc" style="padding:11px 6px">
+      <span style="width:8px;height:8px;border-radius:50%;background:${dotc[a.type]||'var(--faint)'};flex-shrink:0"></span>
+      <div class="ex-body"><div class="t" style="font-weight:500;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.action}${a.live?' <span class="newtag">NEW</span>':''}</div><div class="d" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.who}${a.sub?' · '+a.sub:''}</div></div>
+      <span class="ex-time tnum">${time}</span></div>`;
+  }).join('');
+}
+
+/* ============================================================
+   VIEW: VISITORS (virtualized directory)
+   ============================================================ */
+const ROW_H=54;
+function filteredVisits(){
+  const {q,filter,sort}=state.dir;
+  let arr=VISITS.filter(v=>{
+    if(filter!=='all'){
+      if(filter==='onsite' && !(v.status==='onsite'||v.status==='overstay'||v.status==='overrule')) return false;
+      if(filter==='expected' && v.status!=='expected' && v.status!=='pending') return false;
+      if(filter==='overstay' && v.status!=='overstay') return false;
+      if(filter==='checkedout' && v.status!=='checkedout') return false;
+    }
+    if(q){const s=(v.name+v.company+v.host+v.site+v.id+v.purpose).toLowerCase(); if(!s.includes(q))return false;}
+    return true;
+  });
+  arr.sort((a,b)=>{
+    if(sort==='name')return a.name.localeCompare(b.name);
+    if(sort==='company')return a.company.localeCompare(b.company);
+    if(sort==='status')return a.status.localeCompare(b.status);
+    return a.expIn.localeCompare(b.expIn);
+  });
+  return arr;
+}
+function renderVisitors(){
+  const cv=$('#canvas');
+  cv.innerHTML=`
+  <div class="view-head">
+    <div class="eyebrow">Directory</div>
+    <h1>Visitors</h1>
+    <p class="sub">Every visit on record — scales to the whole estate. Search, filter and act in bulk; click a row for the full journey.</p>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <div class="seg" id="filterSeg">
+        ${[['all','All'],['expected','Expected'],['onsite','On-site'],['overstay','Overstay'],['checkedout','Checked out']].map(([k,l])=>`<button data-f="${k}" class="${state.dir.filter===k?'on':''}">${l}</button>`).join('')}
+      </div>
+      <div class="mini-search"><span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><input id="dirSearch" placeholder="Filter ${VISITS.length.toLocaleString()} visits…" value="${state.dir.q}"></div>
+      <div id="selInfo"></div>
+      <button class="btn ghost sm" style="margin-left:auto" data-tip="Saved & team-shared views">Views ▾</button>
+    </div>
+    <div class="vt-head">
+      <span><span class="cbox" id="selAll" data-tip="Select all in filter"></span></span>
+      <span class="sortable" data-s="name">Visitor</span>
+      <span class="sortable" data-s="company">Company · host</span>
+      <span>Site · purpose</span>
+      <span class="sortable" data-s="status">Status</span>
+      <span class="sortable" data-s="exp">Window</span>
+    </div>
+    <div class="vlist" id="vlist"><div class="vrow-layer" id="vlayer"></div></div>
+    <div class="list-foot"><span id="cntFoot"></span><span>Virtualized list · only visible rows are rendered</span></div>
+  </div>`;
+
+  const list=$('#vlist'), layer=$('#vlayer');
+  let data=filteredVisits();
+  function paint(){
+    const st=list.scrollTop, h=list.clientHeight;
+    const start=Math.max(0,Math.floor(st/ROW_H)-4);
+    const end=Math.min(data.length,Math.ceil((st+h)/ROW_H)+4);
+    layer.style.height=(data.length*ROW_H)+'px';
+    let html='';
+    for(let i=start;i<end;i++){
+      const v=data[i]; const s=STATUS[v.status]; const on=state.dir.sel.has(v.id);
+      html+=`<div class="vrow${on?' sel':''}" style="position:absolute;top:${i*ROW_H}px;left:0;right:0" data-id="${v.id}">
+        <span><span class="cbox${on?' on':''}" data-sel="${v.id}">${on?I.check:''}</span></span>
+        <div class="who"><span class="av">${v.initials}</span><div class="nm"><b>${v.name}</b><span>${v.id} · ${v.type}</span></div></div>
+        <div class="cell"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v.company}</div><div class="cell sub" style="font-size:11.5px">${v.host}</div></div>
+        <div class="cell"><div>${v.site}</div><div class="cell sub" style="font-size:11.5px">${v.purpose}</div></div>
+        <div><span class="badge ${s.cls}"><span class="bd"></span>${s.label}</span></div>
+        <div class="cell tnum">${v.expIn}–${v.expOut}${v.inAt?`<div class="cell sub" style="font-size:11px">in ${v.inAt}${v.outAt?` · out ${v.outAt}`:''}</div>`:''}</div>
+      </div>`;
+    }
+    layer.innerHTML=html;
+  }
+  list.onscroll=paint;
+  paint();
+  updateSelInfo();
+  $('#cntFoot').textContent=`${data.length.toLocaleString()} of ${VISITS.length.toLocaleString()} visits`;
+
+  // events
+  $('#filterSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;state.dir.filter=b.dataset.f;renderVisitors();};
+  $('#dirSearch').oninput=e=>{state.dir.q=e.target.value.trim().toLowerCase();data=filteredVisits();list.scrollTop=0;paint();$('#cntFoot').textContent=`${data.length.toLocaleString()} of ${VISITS.length.toLocaleString()} visits`;};
+  cv.querySelectorAll('.vt-head .sortable').forEach(s=>s.onclick=()=>{state.dir.sort=s.dataset.s;data=filteredVisits();paint();});
+  layer.onclick=e=>{
+    const cb=e.target.closest('[data-sel]');
+    if(cb){e.stopPropagation();const id=cb.dataset.sel;state.dir.sel.has(id)?state.dir.sel.delete(id):state.dir.sel.add(id);paint();updateSelInfo();return;}
+    const row=e.target.closest('.vrow'); if(row){openRecord(row.dataset.id);}
+  };
+  $('#selAll').onclick=()=>{
+    if(state.dir.sel.size>0){state.dir.sel.clear();}
+    else{data.forEach(v=>state.dir.sel.add(v.id));}
+    paint();updateSelInfo();
+  };
+  function updateSelInfo(){
+    const n=state.dir.sel.size;
+    $('#selInfo').innerHTML = n? `<span class="sel-info">${n} selected <button class="btn sm magenta" onclick="bulkAct('checkout')">Bulk check-out</button> <button class="btn sm ghost" onclick="bulkAct('notify')">Notify hosts</button> <button class="btn sm ghost" onclick="clearSel()">Clear</button></span>` : '';
+    $('#selAll').classList.toggle('on',n>0); $('#selAll').innerHTML=n>0?I.check:'';
+  }
+  state._repaintDir=()=>{data=filteredVisits();paint();updateSelInfo();};
+}
+window.bulkAct=(a)=>{
+  const n=state.dir.sel.size;
+  if(a==='checkout'){logAudit('human',ME,'Bulk checked out '+n+' visitors','badges revoked & access removed','—');toast(`${n} visitors checked out`,"Badges revoked, access removed, audit updated.","magenta",I.user);}
+  else {logAudit('system','Automation','Notified '+n+' hosts','arrival notifications sent','—');toast(`${n} hosts notified`,"Arrival notifications sent.","green");}
+  state.dir.sel.clear(); if(state._repaintDir)state._repaintDir();
+};
+window.clearSel=()=>{state.dir.sel.clear();if(state._repaintDir)state._repaintDir();};
+
+/* ============================================================
+   VIEW: VISIT RECORD
+   ============================================================ */
+function openRecord(id){
+  const v=VISITS.find(x=>x.id===id); if(!v)return;
+  state.dir.selectedId=id;
+  document.querySelectorAll('.nav-item').forEach(a=>a.classList.remove('active'));
+  $('#canvas').scrollTop=0;
+  state.view='record';
+  const cv=$('#canvas');
+  const s=STATUS[v.status];
+  const journey=buildJourney(v);
+  cv.innerHTML=`
+  <div class="view-head" style="display:flex;align-items:center;gap:14px">
+    <button class="btn ghost sm" onclick="go('visitors')">← Visitors</button>
+    <div><div class="eyebrow" style="margin-bottom:2px">Visit record</div><h1 style="font-size:21px">${v.id}</h1></div>
+  </div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="rec-head">
+      <div class="ravatar">${v.initials}</div>
+      <div style="flex:1">
+        <h2>${v.name} <span class="badge ${s.cls}" style="vertical-align:middle;margin-left:6px"><span class="bd"></span>${s.label}</span></h2>
+        <div class="meta">${v.company} · ${v.type} · hosted by <b>${v.host}</b> at ${v.site}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="eyebrow" style="margin-bottom:2px">Expected window</div>
+        <div class="tnum" style="font-weight:700;font-size:16px">${v.expIn} – ${v.expOut}</div>
+      </div>
+    </div>
+    <div class="rec-actions">
+      ${v.status==='expected'||v.status==='pending'?'<button class="btn" onclick="recAct(\'checkin\')">Check in</button>':''}
+      ${v.status==='onsite'||v.status==='overstay'||v.status==='overrule'?'<button class="btn" onclick="recAct(\'checkout\')">Check out</button>':''}
+      ${v.status==='pending'?'<button class="btn magenta" onclick="recAct(\'override\')">Override & approve</button>':''}
+      <button class="btn ghost" onclick="recAct('extend')">Extend visit</button>
+      <button class="btn ghost" onclick="recAct('notify')">Notify host</button>
+      <button class="btn ghost" onclick="openEmailModal('${v.id}')">${I.mail} Send email</button>
+      <button class="btn ghost" onclick="recAct('reissue')">${I.badge} Re-issue badge</button>
+      ${v.badge?'<button class="btn danger" onclick="recAct(\'revoke\')">Revoke badge</button>':''}
+    </div>
+  </div>
+
+  <div class="record-grid">
+    <div class="card">
+      <div class="card-h"><h3>Journey & audit trail</h3><span class="ch-sub">${journey.filter(j=>j.done).length}/${journey.length} stages</span></div>
+      <div class="tl">
+        ${journey.map(j=>`<div class="tl-item ${j.cls}">
+          <div class="tl-line"></div>
+          <div class="tl-node">${j.done?I.check:j.icon}</div>
+          <div class="tl-body"><div class="tt">${j.title}</div><div class="td">${j.desc}</div><div class="tw tnum">${j.when}</div></div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card"><div class="card-h"><h3>Access scope</h3></div><div class="card-b">
+        <div style="margin-bottom:12px">${ZONES.map(z=>{const has=v.zones.includes(z);return `<span class="zone-pill ${has?'':'no'}">${has?'<span style="color:var(--green)">'+I.check+'</span>':''}${z}</span>`;}).join('')}</div>
+        <div class="kv"><span class="k">Temporary badge</span><span class="v tnum">${v.badge||'— not issued —'}</span></div>
+        <div class="kv"><span class="k">Escort required</span><span class="v">${v.escort?'<span class="badge b-gold"><span class="bd"></span>Yes — restricted zone</span>':'No'}</span></div>
+        <div class="kv"><span class="k">NDA signed</span><span class="v">${v.nda?'<span class="badge b-green"><span class="bd"></span>Signed</span>':'<span class="badge b-gold"><span class="bd"></span>Pending</span>'}</span></div>
+        <div class="kv"><span class="k">Watchlist screen</span><span class="v">${v.status==='denied'?'<span class="badge b-red"><span class="bd"></span>Hit — denied</span>':'<span class="badge b-green"><span class="bd"></span>Clear</span>'}</span></div>
+      </div></div>
+      <div class="card"><div class="card-h"><h3>Visit details</h3></div><div class="card-b">
+        <div class="kv"><span class="k">Purpose</span><span class="v">${v.purpose}</span></div>
+        <div class="kv"><span class="k">Onboarding flow</span><span class="v">${v.onboarding?'<span class="badge b-accent"><span class="bd"></span>'+v.onboarding+'</span>':'—'}</span></div>
+        <div class="kv"><span class="k">Visitor type</span><span class="v">${v.type}</span></div>
+        <div class="kv"><span class="k">Site</span><span class="v">${v.site}</span></div>
+        <div class="kv"><span class="k">Checked in</span><span class="v tnum">${v.inAt||'—'}</span></div>
+        <div class="kv"><span class="k">Checked out</span><span class="v tnum">${v.outAt||'—'}</span></div>
+      </div></div>
+      <div class="card"><div class="card-h"><h3>This visit's trail</h3><span class="ch-sub">live audit</span><button class="btn ghost sm" style="margin-left:auto" onclick="go('audit')">Full trail →</button></div><div class="card-b" style="padding:6px 18px">${recordTrail(v.id)}</div></div>
+    </div>
+  </div>`;
+}
+function recordTrail(vid){
+  const dotc={system:'var(--accent)',human:'var(--magenta)',visitor:'var(--faint)'};
+  const rows=AUDIT.filter(a=>a.vid===vid).slice(0,6);
+  if(!rows.length) return '<div style="padding:14px 0;color:var(--muted);font-size:12.5px">No recorded events yet — actions you take here (re-issue, send email, check-in) will appear in the trail.</div>';
+  return rows.map(a=>{const time=(a.ts||'').replace('Today ','').slice(0,5);return `<div class="exc" style="padding:11px 0">
+    <span style="width:8px;height:8px;border-radius:50%;background:${dotc[a.type]||'var(--faint)'};flex-shrink:0"></span>
+    <div class="ex-body"><div class="t" style="font-weight:500;font-size:12.5px">${a.action}${a.live?' <span class="newtag">NEW</span>':''}</div><div class="d">${a.who}${a.sub?' · '+a.sub:''}</div></div>
+    <span class="ex-time tnum">${time}</span></div>`;}).join('');
+}
+function buildJourney(v){
+  const st=STATUS[v.status].stage; // how far along
+  const base=[
+    {key:1,title:"Invited",icon:I.invite,desc:`Host ${v.host} sent an invitation`,when:"3 days ago · 09:12",human:false},
+    {key:2,title:"Pre-registered",icon:I.register,desc:`${v.name} confirmed details${v.nda?' & signed NDA':''}`,when:"Yesterday · 16:40",human:false},
+    {key:3,title:"Screened",icon:I.screen,desc: v.status==='denied'?'Watchlist hit — visit denied':'Watchlist & denied-party screen passed',when:"Today · 07:55",human:false, alert:v.status==='denied'},
+    {key:4,title:"Checked in",icon:I.door,desc:`Kiosk check-in · photo captured · ID verified`,when: v.inAt?`Today · ${v.inAt}`:'—',human:false},
+    {key:5,title:"Badge issued",icon:I.badge,desc: v.badge?`Temp credential ${v.badge} encoded & bound to visit`:'Awaiting issuance',when: v.inAt?`Today · ${v.inAt}`:'—',human:false},
+    {key:6,title:"On-site",icon:I.building,desc: v.status==='overrule'?'VIP fast-track applied by reception':'Host notified · access granted to scoped zones',when: v.inAt?`Today · ${v.inAt}`:'—',human:v.status==='overrule', alert:v.status==='overstay'},
+    {key:7,title:"Checked out",icon:I.logout,desc: v.outAt?'Signed out · badge revoked & sanitised':'Visit in progress',when: v.outAt?`Today · ${v.outAt}`:'—',human:false}
+  ];
+  return base.map(b=>{
+    const done = b.key<=st && !(v.status==='denied'&&b.key>3);
+    let cls = done?'done':'';
+    if(b.human && done) cls='human';
+    if(b.alert) cls='alert';
+    return {...b,done:done && !b.alert,cls};
+  });
+}
+window.recAct=(a)=>{
+  const id=state.dir.selectedId; const v=VISITS.find(x=>x.id===id);
+  const map={
+    checkin:["green","Visitor checked in","Photo captured, badge encoded, host notified.",()=>{v.status='onsite';v.inAt=nowHM();v.badge=v.badge||'BD-'+rand(4000,4999);}],
+    checkout:["green","Visitor checked out","Badge revoked & sanitised. Record archived.",()=>{v.status='checkedout';v.outAt=nowHM();}],
+    override:["magenta","Override applied","Screening flag overridden by operator — logged with reason.",()=>{v.status='overrule';}],
+    extend:["gold","Visit extended","Expected check-out pushed by 2 hours.",()=>{}],
+    notify:["accent","Host notified","Arrival notification re-sent to "+(v?v.host:'host')+".",()=>{}],
+    reissue:["green","Badge re-issued","A fresh badge was encoded; the visit binding is preserved.",()=>{v.badge='BD-'+rand(4000,4999);}],
+    revoke:["red","Badge revoked","Credential blocklisted across the reader fleet.",()=>{v.badge=null;}]
+  };
+  const [k,t,m,fn]=map[a]; if(fn)fn(); toast(t,m,k);
+  const alog={
+    checkin:['human',ME,'Checked in visitor'],
+    checkout:['human',ME,'Checked out visitor'],
+    override:['human',ME,'Overrode & approved visit'],
+    extend:['human',ME,'Extended visit'],
+    notify:['system','Automation','Re-notified host'],
+    reissue:['human',ME,'Re-issued badge'],
+    revoke:['human',ME,'Revoked badge']
+  }[a];
+  if(alog&&v) logAudit(alog[0],alog[1],alog[2], v.name+(a==='reissue'&&v.badge?' · '+v.badge:' · '+v.company), id);
+  if(v)openRecord(id);
+};
+function nowHM(){const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes());}
+
+/* ============================================================
+   VIEW: RECEPTION
+   ============================================================ */
+function renderReception(){
+  const cv=$('#canvas');
+  const expected=VISITS.filter(v=>v.status==='expected').slice(0,7);
+  const onsiteAll=VISITS.filter(v=>v.status==='onsite'||v.status==='overstay'||v.status==='overrule');
+  const onsite=onsiteAll.slice(0,8);
+  const liveOnsite=onsiteAll.length;
+  cv.innerHTML=`
+  <div class="view-head">
+    <div class="eyebrow">Operate · HQ Zaventem</div>
+    <h1>Reception desk</h1>
+    <p class="sub">The live front-of-house console. Walk-ins, expected arrivals, and the on-site headcount you'd hand to a fire warden — scrub the day to see who was inside at any moment.</p>
+  </div>
+  <div class="recep-grid">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card">
+        <div class="card-h"><h3>Expected next</h3><span class="ch-sub">${expected.length} arriving</span><button class="btn sm" style="margin-left:auto" onclick="toast('Walk-in started','Kiosk opened for an unscheduled visitor.','accent')">＋ Walk-in</button></div>
+        <div>${expected.map(v=>queueItem(v,'checkin')).join('')}</div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Currently on-site</h3><span class="ch-sub">${liveOnsite} people</span></div>
+        <div>${onsite.map(v=>queueItem(v,'checkout')).join('')}</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      ${scrubCard()}
+      <div class="card">
+        <div class="card-h"><h3>Mustering</h3><span class="ch-sub">evacuation roll-call</span></div>
+        <div class="card-b">
+          <div class="kv"><span class="k">On-site visitors</span><span class="v tnum">${liveOnsite}</span></div>
+          <div class="kv"><span class="k">Requiring escort</span><span class="v tnum">${rand(3,9)}</span></div>
+          <div class="kv"><span class="k">In restricted zones</span><span class="v tnum">${rand(2,6)}</span></div>
+          <button class="btn danger" style="width:100%;margin-top:12px;justify-content:center" onclick="toast('Roll-call exported','Live on-site list sent to wardens & printed at muster point.','red',I.alert)">${I.alert} Start evacuation roll-call</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  wireScrub();
+}
+function queueItem(v,act){
+  const s=STATUS[v.status];
+  return `<div class="queue-item">
+    <span class="qa">${v.initials}</span>
+    <div class="qb"><b>${v.name}</b><div class="qs">${v.company} · ${v.host} · <span class="badge ${s.cls}" style="height:18px"><span class="bd"></span>${s.label}</span></div></div>
+    <button class="btn sm ${act==='checkout'?'ghost':''}" onclick="quickAct('${v.id}','${act}')">${act==='checkin'?'Check in':'Check out'}</button>
+  </div>`;
+}
+window.quickAct=(id,act)=>{
+  const v=VISITS.find(x=>x.id===id); if(!v)return;
+  if(act==='checkin'){v.status='onsite';v.inAt=nowHM();v.badge='BD-'+rand(4000,4999);logAudit('human',ME,'Checked in visitor (reception)',v.name+' · badge '+v.badge,id);toast("Checked in",v.name+" · badge "+v.badge+" issued, host notified.","green");}
+  else{v.status='checkedout';v.outAt=nowHM();logAudit('human',ME,'Checked out visitor (reception)',v.name+' · badge revoked',id);toast("Checked out",v.name+" · badge revoked.","green");}
+  renderReception();
+};
+function timeToIdx(hm){ if(!hm) return null; const p=hm.split(':'); const mins=(+p[0])*60+(+p[1]); return Math.max(0,Math.min(24,Math.round((mins-7*60)/30))); }
+function computeOnsiteCurve(){
+  const buckets=new Array(25).fill(0);
+  VISITS.forEach(v=>{
+    if(!v.inAt) return;                       // never arrived → not counted
+    const inI=timeToIdx(v.inAt);
+    const outI = v.outAt ? timeToIdx(v.outAt) : 24;  // still on-site → through end of day
+    for(let b=inI;b<=outI;b++) buckets[b]++;
+  });
+  return buckets;
+}
+function scrubCard(){
+  const hours=computeOnsiteCurve();   // live from real check-in/out
+  state._scrubData=hours;
+  const cur=state.scrub;
+  const mx=Math.max(...hours,1);
+  return `<div class="card scrub-card">
+    <div class="eyebrow" style="margin-bottom:2px">Point-in-time · live</div>
+    <div class="scrub-head"><div class="scrub-val tnum" id="scrubVal">${hours[cur]} <small>on-site</small></div><div class="scrub-time" id="scrubTime">${fmtScrub(cur)}</div></div>
+    <div class="bars" id="bars">${hours.map((h,i)=>`<div class="bar ${i===cur?'cur':i<cur?'past':''}" style="height:${Math.max(3,h/mx*100)}%"></div>`).join('')}</div>
+    <input type="range" min="0" max="24" value="${cur}" id="scrubRange">
+    <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--faint);margin-top:4px"><span>07:00</span><span>13:00</span><span>19:00</span></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px">Reflects every check-in and check-out as it happens — scrub to any moment for an evacuation roll-call.</div>
+  </div>`;
+}
+function fmtScrub(i){const t=7+i*0.5;const h=Math.floor(t);const m=(t%1)?'30':'00';return pad(h)+':'+m;}
+function wireScrub(){
+  const r=$('#scrubRange'); if(!r)return;
+  r.oninput=()=>{
+    state.scrub=+r.value; const h=state._scrubData;
+    $('#scrubVal').innerHTML=`${h[state.scrub]} <small>on-site</small>`;
+    $('#scrubTime').textContent=fmtScrub(state.scrub);
+    const mx=Math.max(...h);
+    $('#bars').querySelectorAll('.bar').forEach((b,i)=>{b.className='bar '+(i===state.scrub?'cur':i<state.scrub?'past':'');});
+  };
+}
+
+/* ============================================================
+   VIEW: KIOSK STUDIO
+   ============================================================ */
+/* generic drag-to-reorder for any list with [data-idx] children */
+function enableSortable(listEl, arr, after){
+  let dragI=null;
+  listEl.querySelectorAll('[data-idx]').forEach(node=>{
+    node.draggable=true;
+    node.addEventListener('dragstart',e=>{dragI=+node.dataset.idx;node.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain','');}catch(_){}});
+    node.addEventListener('dragend',()=>{node.classList.remove('dragging');listEl.querySelectorAll('.drag-over').forEach(n=>n.classList.remove('drag-over'));});
+    node.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';const over=+node.dataset.idx;listEl.querySelectorAll('.drag-over').forEach(n=>n.classList.remove('drag-over'));if(over!==dragI)node.classList.add('drag-over');});
+    node.addEventListener('dragleave',()=>node.classList.remove('drag-over'));
+    node.addEventListener('drop',e=>{e.preventDefault();const over=+node.dataset.idx;if(dragI===null||over===dragI){after(over);return;}const m=arr.splice(dragI,1)[0];arr.splice(over,0,m);const moved=over;dragI=null;after(moved);});
+  });
+}
+
+const STEP_DEFS={
+  welcome:{name:"Welcome",desc:"Greeting & start"},
+  identify:{name:"Identify",desc:"Invite code or host lookup"},
+  details:{name:"Your details",desc:"Name, company, email"},
+  photo:{name:"Photo capture",desc:"Headshot for the badge"},
+  nda:{name:"Agreement / NDA",desc:"Sign on screen"},
+  health:{name:"Health & safety",desc:"Screening questions"},
+  notify:{name:"Notify host",desc:"Auto-message on arrival"},
+  badge:{name:"Print badge",desc:"Encode & print credential"},
+  done:{name:"Complete",desc:"Confirmation screen"}
+};
+const STEP_ORDER=["welcome","identify","details","photo","nda","health","notify","badge","done"];
+const KIOSK_TEMPLATES={
+  standard:{name:"Standard guest",desc:"Everyday visitors",steps:["welcome","identify","details","photo","nda","notify","badge","done"]},
+  contractor:{name:"Contractor",desc:"NDA + safety induction",steps:["welcome","identify","details","photo","nda","health","notify","badge","done"]},
+  express:{name:"Express / VIP",desc:"Minimal friction",steps:["welcome","identify","notify","badge","done"]},
+  delivery:{name:"Delivery / courier",desc:"Quick drop-off",steps:["welcome","identify","details","notify","done"]}
+};
+function buildSteps(onIds){
+  const result=[];
+  onIds.forEach(id=>result.push({id,...STEP_DEFS[id],on:true}));
+  STEP_ORDER.forEach(id=>{ if(!onIds.includes(id)) result.push({id,...STEP_DEFS[id],on:false}); });
+  return result;
+}
+window.applyKioskTemplate=(tid)=>{
+  const t=KIOSK_TEMPLATES[tid];
+  state.kiosk.template=tid;
+  state.kiosk.steps=buildSteps(t.steps);
+  state.kiosk.selected=0; state.kiosk.playing=false;
+  logAudit('human',ME,'Applied kiosk template',t.name,'—');
+  renderKiosk();
+  toast("Template applied",t.name+" loaded — tweak any step or reorder by dragging.","accent",I.kiosk);
+};
+function defaultKiosk(){
+  return {
+    selected:0, playing:false, playStep:0, template:"standard",
+    welcomeTitle:"Welcome to Axxession HQ",
+    welcomeSub:"Tap below to begin your check-in",
+    company:"Axxession SA/NV",
+    steps:buildSteps(KIOSK_TEMPLATES.standard.steps)
+  };
+}
+function renderKiosk(){
+  if(!state.kiosk) state.kiosk=defaultKiosk();
+  const k=state.kiosk;
+  const cv=$('#canvas');
+  cv.innerHTML=`
+  <div class="view-head">
+    <div class="eyebrow">Operate · Self-service</div>
+    <h1>Kiosk Studio</h1>
+    <p class="sub">Design the unattended check-in flow shown on every reception tablet. Start from a template, drag to reorder steps, configure each screen, then preview the live flow exactly as a visitor sees it.</p>
+  </div>
+  <div class="card" style="margin-bottom:18px"><div class="card-h"><h3>Start from a template</h3><span class="ch-sub">applies a step set you can tweak</span><button class="btn ghost sm" style="margin-left:auto" onclick="toast('Saved as template','Your current flow is now a reusable template.','accent',I.kiosk)">Save current as template</button></div>
+  <div class="card-b"><div class="tpl-row">${Object.entries(KIOSK_TEMPLATES).map(([id,t])=>`<button class="tpl-chip ${k.template===id?'on':''}" onclick="applyKioskTemplate('${id}')"><b>${t.name}</b><span>${t.desc}</span></button>`).join('')}</div></div></div>
+  <div class="kiosk-grid">
+    <div>
+      <div class="card">
+        <div class="card-h"><h3>Flow steps</h3><span class="ch-sub">${k.steps.filter(s=>s.on).length} active · drag to reorder</span></div>
+        <div class="card-b" style="padding:14px"><div class="step-list" id="stepList"></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-h"><h3 id="cfgTitle"></h3><span class="ch-sub">step settings</span></div>
+        <div class="card-b" id="cfgPanel"></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <div class="card-h"><h3>Branding & devices</h3></div>
+        <div class="card-b">
+          <div class="cfg-row"><div class="cfg-l"><b>Accent</b><span>Axxession blue (locked to brand)</span></div><span style="width:26px;height:26px;border-radius:7px;background:var(--accent)"></span></div>
+          <div class="cfg-row"><div class="cfg-l"><b>Assigned kiosks</b><span>Tablets running this flow</span></div><b class="tnum">12 devices</b></div>
+          <div class="cfg-row"><div class="cfg-l"><b>Languages</b><span>Auto-detect on tap</span></div><span class="badge b-accent"><span class="bd"></span>NL · FR · EN</span></div>
+          <div class="cfg-row" style="border:none"><div class="cfg-l"><b>Offline fallback</b><span>Queue check-ins if network drops</span></div><span class="toggle on"><span class="kn"></span></span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="device-wrap">
+        <div class="device"><span class="cam"></span><div class="screen" id="screen"></div></div>
+        <div class="device-cap" id="devCap"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" id="playBtn" onclick="kioskPlay()">▶ Preview flow</button>
+          <button class="btn ghost" onclick="kioskPublish()">Publish to 12 kiosks</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  renderSteps(); renderCfg(); renderScreen();
+}
+function renderSteps(){
+  const k=state.kiosk, list=$('#stepList'); list.innerHTML='';
+  k.steps.forEach((s,i)=>{
+    const d=el('div','step'+(i===k.selected?' sel':'')+(s.on?'':' off'));
+    d.dataset.idx=i;
+    d.innerHTML=`
+      <span class="s-grab" data-tip="Drag to reorder">${I.grip}</span>
+      <span class="s-num tnum">${i+1}</span>
+      <div class="s-info" data-pick="${i}"><b>${s.name}</b><span>${s.desc}</span></div>
+      <span class="toggle ${s.on?'on':''}" data-toggle="${i}"><span class="kn"></span></span>`;
+    list.appendChild(d);
+  });
+  list.onclick=e=>{
+    const p=e.target.closest('[data-pick]'); if(p){k.selected=+p.dataset.pick;renderSteps();renderCfg();renderScreen();return;}
+    const tg=e.target.closest('[data-toggle]'); if(tg){const i=+tg.dataset.toggle; if(k.steps[i].id==='welcome'||k.steps[i].id==='done'){toast("Required step","Welcome and Complete can't be removed.","gold");return;} k.steps[i].on=!k.steps[i].on;renderSteps();renderScreen();return;}
+  };
+  enableSortable(list, k.steps, (newIdx)=>{ k.selected=newIdx; renderSteps(); renderCfg(); renderScreen(); });
+}
+function renderCfg(){
+  const k=state.kiosk, s=k.steps[k.selected];
+  $('#cfgTitle').textContent=s.name+" — settings";
+  const p=$('#cfgPanel');
+  const cfgs={
+    welcome:`
+      <div class="cfg-row" style="flex-direction:column;align-items:stretch;gap:6px"><div class="cfg-l"><b>Headline</b></div><input class="field" id="f_wt" value="${k.welcomeTitle}"></div>
+      <div class="cfg-row" style="flex-direction:column;align-items:stretch;gap:6px;border:none"><div class="cfg-l"><b>Sub-line</b></div><input class="field" id="f_ws" value="${k.welcomeSub}"></div>`,
+    identify:`
+      <div class="cfg-row"><div class="cfg-l"><b>Invite code entry</b><span>6-digit code from the invitation</span></div><span class="toggle on"><span class="kn"></span></span></div>
+      <div class="cfg-row"><div class="cfg-l"><b>Host lookup</b><span>Search by employee name</span></div><span class="toggle on"><span class="kn"></span></span></div>
+      <div class="cfg-row" style="border:none"><div class="cfg-l"><b>Allow walk-ins</b><span>No invite required</span></div><span class="toggle"><span class="kn"></span></span></div>`,
+    details:`
+      <div class="cfg-row"><div class="cfg-l"><b>Required fields</b></div><span class="badge b-accent"><span class="bd"></span>Name · Company · Email</span></div>
+      <div class="cfg-row"><div class="cfg-l"><b>Vehicle plate</b><span>For parking allocation</span></div><span class="toggle on"><span class="kn"></span></span></div>
+      <div class="cfg-row" style="border:none"><div class="cfg-l"><b>Pre-fill from invite</b><span>Skip if pre-registered</span></div><span class="toggle on"><span class="kn"></span></span></div>`,
+    photo:`
+      <div class="cfg-row"><div class="cfg-l"><b>Capture headshot</b><span>Printed on badge & stored with visit</span></div><span class="toggle on"><span class="kn"></span></span></div>
+      <div class="cfg-row" style="border:none"><div class="cfg-l"><b>Retention</b><span>Auto-delete photo after</span></div><b>30 days</b></div>`,
+    nda:`
+      <div class="cfg-row" style="flex-direction:column;align-items:stretch;gap:6px"><div class="cfg-l"><b>Agreement text</b><span>Shown for on-screen signature</span></div><textarea class="field" rows="3" id="f_nda">Standard visitor confidentiality & site safety agreement. Visitors agree to be escorted in restricted areas and to follow all posted safety instructions.</textarea></div>
+      <div class="cfg-row" style="border:none"><div class="cfg-l"><b>Required for</b></div><span class="badge b-gold"><span class="bd"></span>Contractors & Vendors</span></div>`,
+    health:`
+      <div class="cfg-row"><div class="cfg-l"><b>Screening questions</b><span>Yes/No, blocks on a fail</span></div><b class="tnum">3 active</b></div>
+      <div class="cfg-row" style="border:none"><div class="cfg-l"><b>Fail action</b><span>If any answer is flagged</span></div><span class="badge b-red"><span class="bd"></span>Stop & alert reception</span></div>`,
+    notify:`
+      <div class="cfg-row"><div class="cfg-l"><b>Channel</b></div><span class="badge b-accent"><span class="bd"></span>Email · Teams · SMS</span></div>
+      <div class="cfg-row" style="border:none"><div class="cfg-l"><b>Escalate if no response</b><span>Notify backup host after 5 min</span></div><span class="toggle on"><span class="kn"></span></span></div>`,
+    badge:`
+      <div class="cfg-row"><div class="cfg-l"><b>Encoding profile</b><span>From the credential product</span></div><span class="badge b-accent"><span class="bd"></span>Visitor-DESFire-EV3</span></div>
+      <div class="cfg-row"><div class="cfg-l"><b>Valid until</b><span>Auto-expiry</span></div><b>End of day 19:00</b></div>
+      <div class="cfg-row" style="border:none"><div class="cfg-l"><b>Mobile pass option</b><span>NFC wallet instead of print</span></div><span class="toggle on"><span class="kn"></span></span></div>`,
+    done:`
+      <div class="cfg-row"><div class="cfg-l"><b>Confirmation message</b></div><span class="badge b-green"><span class="bd"></span>"You're checked in"</span></div>
+      <div class="cfg-row" style="border:none"><div class="cfg-l"><b>Wayfinding</b><span>Show directions to host</span></div><span class="toggle on"><span class="kn"></span></span></div>`
+  };
+  p.innerHTML=cfgs[s.id]||'<div style="color:var(--muted);font-size:13px">No additional settings for this step.</div>';
+  const wt=$('#f_wt'), ws=$('#f_ws');
+  if(wt)wt.oninput=()=>{k.welcomeTitle=wt.value;renderScreen();};
+  if(ws)ws.oninput=()=>{k.welcomeSub=ws.value;renderScreen();};
+}
+function renderScreen(){
+  const k=state.kiosk;
+  const s=k.playing ? activeSteps()[k.playStep] : k.steps[k.selected];
+  $('#screen').innerHTML=`<div class="ks-top"></div><div class="ks-body">${kioskScreen(s)}</div>`;
+  const cap=$('#devCap');
+  if(cap) cap.innerHTML = k.playing ? `Step <b>${k.playStep+1}</b> of <b>${activeSteps().length}</b> · live preview` : `Previewing the <b>${s.name}</b> screen`;
+}
+function activeSteps(){return state.kiosk.steps.filter(s=>s.on);}
+function kioskScreen(s){
+  const k=state.kiosk;
+  const next = k.playing ? `<div class="ks-btn" onclick="kioskNext()">Continue</div>` : '';
+  switch(s.id){
+    case 'welcome': return `${ringMark(54,'#275788')}<div class="ks-h">${k.welcomeTitle}</div><div class="ks-p">${k.welcomeSub}</div><div class="ks-btn" onclick="${k.playing?'kioskNext()':''}">Start check-in →</div>`;
+    case 'identify': return `<div class="ks-h">Do you have an invite?</div><div class="ks-input" style="margin:6px 0">• • • • • •</div><div class="ks-opt">${I.user} Find my host instead</div>${k.playing?'<div class="ks-btn" onclick="kioskNext()">Continue</div>':''}`;
+    case 'details': return `<div class="ks-h">Your details</div><div class="ks-input" style="letter-spacing:0;font-size:14px;text-align:left;padding:0 14px;color:var(--muted)">Full name</div><div class="ks-input" style="letter-spacing:0;font-size:14px;text-align:left;padding:0 14px;color:var(--muted)">Company</div>${next}`;
+    case 'photo': return `<div class="ks-h">Smile for your badge</div><div class="ks-photo">${I.camera}</div><div class="ks-p">Look at the camera and tap capture</div>${k.playing?'<div class="ks-btn" onclick="kioskNext()">Capture & continue</div>':''}`;
+    case 'nda': return `<div class="ks-h" style="font-size:16px">Visitor agreement</div><div class="ks-nda">Standard visitor confidentiality & site safety agreement. Visitors agree to be escorted in restricted areas and to follow all posted safety instructions, to wear the issued badge visibly at all times, and to return it on departure.</div><div class="ks-btn" onclick="${k.playing?'kioskNext()':''}">Sign & agree</div>`;
+    case 'health': return `<div class="ks-h" style="font-size:16px">Health & safety</div><div class="ks-q">Have you completed site induction?<div class="qrow"><button style="border-color:var(--green);color:var(--green)">Yes</button><button>No</button></div></div>${next}`;
+    case 'notify': return `<div class="ks-h">Notifying your host…</div><div style="color:var(--accent)">${I.bell}</div><div class="ks-p">We've let <b>Dr. M. Verlinden</b> know you've arrived.</div>${next}`;
+    case 'badge': return `<div class="ks-h">Printing your badge</div><div class="ks-badge-print"><div style="display:flex;gap:8px;align-items:center">${ringMark(20,'#275788')}<b style="font-size:10px;letter-spacing:.1em">VISITOR</b></div><div style="margin-top:6px;font-weight:700;font-size:13px">A. Janssens</div><div style="font-size:9px;color:var(--muted)">Northwind Logistics</div><div style="font-size:9px;color:var(--muted);margin-top:4px" class="tnum">BD-4710 · valid to 19:00</div></div><div class="ks-p">Take your badge from the printer below</div>${next}`;
+    case 'done': return `<div style="width:64px;height:64px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center">${I.check}</div><div class="ks-h">You're all set!</div><div class="ks-p">Head to <b>Meeting rooms L1</b>. Your host has been notified.</div>${k.playing?'<div class="ks-btn ghost" onclick="kioskStop()">Finish preview</div>':''}`;
+  }
+}
+window.kioskPlay=()=>{const k=state.kiosk;k.playing=true;k.playStep=0;$('#playBtn').textContent='■ Stop preview';$('#playBtn').setAttribute('onclick','kioskStop()');renderScreen();};
+window.kioskNext=()=>{const k=state.kiosk;if(k.playStep<activeSteps().length-1){k.playStep++;renderScreen();}else kioskStop();};
+window.kioskStop=()=>{const k=state.kiosk;k.playing=false;const b=$('#playBtn');if(b){b.textContent='▶ Preview flow';b.setAttribute('onclick','kioskPlay()');}renderScreen();toast("Preview complete","That's the full visitor flow on this kiosk.","green");};
+window.kioskPublish=()=>{logAudit('human',ME,'Published kiosk flow','12 reception tablets','—');toast("Published to 12 kiosks","Flow rolled out across HQ reception tablets. Change logged to audit.","accent",I.kiosk);};
+
+/* ============================================================
+   VIEW: AUTOMATION
+   ============================================================ */
+const RULES=[
+  {on:true,human:false,ic:I.bell,title:"Notify host on arrival",tags:["All visits"],desc:"The moment a visitor checks in, the host gets a message with photo and meeting room.",trig:"Visitor checks in",act:"Notify host (Email · Teams)",fires:"312 / wk"},
+  {on:true,human:false,ic:I.screen,title:"Watchlist & denied-party screen",tags:["Pre-registration"],desc:"Screen every pre-registration against internal & sanctions lists; deny on a hit and alert security.",trig:"Pre-registration submitted",act:"Screen → deny on hit",fires:"48 / wk"},
+  {on:true,human:false,ic:I.clock,title:"Overstay alert",tags:["On-site"],desc:"If a visitor is still on-site 60 min past their expected check-out, raise an alert to reception & host.",trig:"Expected out + 60 min",act:"Alert reception & host",fires:"23 / wk"},
+  {on:true,human:false,ic:I.logout,title:"Auto check-out at end of day",tags:["On-site"],desc:"Any visitor not signed out by 20:00 is auto-checked-out and their badge revoked & sanitised.",trig:"Daily at 20:00",act:"Check out · revoke badge",fires:"19 / wk"},
+  {on:true,human:false,ic:I.register,title:"Require NDA for contractors",tags:["Contractor · Vendor"],desc:"Add the on-screen agreement step to the kiosk flow for contractor and vendor visit types.",trig:"Visitor type = Contractor",act:"Insert NDA step",fires:"61 / wk"},
+  {on:false,human:true,ic:I.user,title:"VIP fast-track (human-approved)",tags:["VIP"],desc:"Lets reception skip screening & questions for approved VIPs. Every use is logged as a human override.",trig:"Operator marks VIP",act:"Skip screening (overridden)",fires:"4 / wk"},
+  {on:true,human:false,ic:I.badge,title:"Propagate lost-badge blocklist",tags:["Credential"],desc:"A reported lost/stolen visitor badge is instantly blocklisted across the whole reader fleet.",trig:"Badge reported lost",act:"Blocklist fleet-wide",fires:"7 / wk"}
+];
+function renderAutomation(){
+  const cv=$('#canvas');
+  cv.innerHTML=`
+  <div class="view-head">
+    <div class="eyebrow">Govern</div>
+    <h1>Automation</h1>
+    <p class="sub">The rules that run the visitor flow without a human in the loop. <b style="color:var(--accent)">Blue</b> rules are pure system automation; <b style="color:var(--magenta)">magenta</b> rules hand control to a person and log it as an override.</p>
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>Active rules</h3><span class="ch-sub">${RULES.filter(r=>r.on).length} of ${RULES.length} enabled</span><button class="btn sm" style="margin-left:auto" onclick="toast('New rule','Opened the rule builder.','accent')">＋ New rule</button></div>
+    <div id="rulesList">${RULES.map((r,i)=>ruleRow(r,i)).join('')}</div>
+  </div>`;
+  $('#rulesList').onclick=e=>{
+    const t=e.target.closest('[data-rule]'); if(!t)return;
+    const i=+t.dataset.rule; RULES[i].on=!RULES[i].on;
+    logAudit('human',ME,RULES[i].on?'Enabled automation rule':'Disabled automation rule',RULES[i].title,'—');
+    $('#rulesList').innerHTML=RULES.map((r,j)=>ruleRow(r,j)).join('');
+    toast(RULES[i].on?"Rule enabled":"Rule disabled",RULES[i].title+(RULES[i].on?" is now live.":" paused."),RULES[i].on?"green":"gold");
+  };
+}
+function ruleRow(r,i){
+  return `<div class="rule ${r.human?'human':''}">
+    <span class="r-ic">${r.ic}</span>
+    <div class="r-body">
+      <div class="rt">${r.title} ${r.human?'<span class="badge b-magenta"><span class="bd"></span>Human override</span>':'<span class="badge b-accent"><span class="bd"></span>System</span>'} ${r.tags.map(t=>`<span class="badge b-muted">${t}</span>`).join('')}</div>
+      <div class="rd">${r.desc}</div>
+      <div class="r-flow"><span class="flow-tok trig">WHEN ${r.trig}</span><span class="flow-arrow">→</span><span class="flow-tok act">DO ${r.act}</span></div>
+    </div>
+    <div class="r-fires">${r.on?`<b class="tnum">${r.fires.split(' ')[0]}</b>fires/wk`:'<span style="color:var(--faint)">paused</span>'}</div>
+    <span class="toggle ${r.on?'on':''}" data-rule="${i}" data-tip="${r.on?'Disable':'Enable'} rule"><span class="kn"></span></span>
+  </div>`;
+}
+
+/* ============================================================
+   VIEW: AUDIT
+   ============================================================ */
+function genAudit(){
+  const log=[]; let h=16,m=42;
+  const actors=[
+    {type:'system',who:'Automation',actions:[
+      ['Checked in visitor via kiosk','{v} · photo captured, ID verified'],
+      ['Notified host of arrival','{v} → {host}'],
+      ['Issued temporary badge','{badge} bound to {v}'],
+      ['Watchlist screen passed','{v} · clear'],
+      ['Auto-checked-out visitor','{v} · end-of-day · badge sanitised'],
+      ['Raised overstay alert','{v} · 60 min past expected out'],
+      ['Propagated lost-badge blocklist','{badge} · fleet-wide']
+    ]},
+    {type:'human',who:'{op}',actions:[
+      ['Overrode screening flag','{v} · reason: known vendor'],
+      ['Applied VIP fast-track','{v} · screening skipped'],
+      ['Manually extended visit','{v} · +2h'],
+      ['Manually revoked badge','{badge} · reported lost']
+    ]},
+    {type:'visitor',who:'{v}',actions:[
+      ['Pre-registered','confirmed details & signed NDA'],
+      ['Signed visitor agreement','on-screen at kiosk'],
+      ['Self check-out','at lobby kiosk']
+    ]}
+  ];
+  const ops=["R. Deboeck","N. Aslan","T. Geens"];
+  for(let i=0;i<60;i++){
+    const a=pick(actors); const act=pick(a.actions);
+    const v=pick(VISITS);
+    const sub=act[1].replace('{v}',v.name).replace('{host}',v.host).replace('{badge}',v.badge||'BD-'+rand(4000,4999));
+    log.push({
+      ts:`Today ${pad(h)}:${pad(m)}:${pad(rand(0,59))}`,
+      type:a.type,
+      who:a.who.replace('{op}',pick(ops)).replace('{v}',v.name),
+      action:act[0],
+      sub, vid:v.id
+    });
+    m-=rand(1,5); if(m<0){m+=60;h--;}
+  }
+  return log;
+}
+let AUDIT=genAudit();
+function renderAudit(){
+  const cv=$('#canvas');
+  state._auditFilter=state._auditFilter||'all';
+  const f=state._auditFilter;
+  const rows=AUDIT.filter(r=>f==='all'||r.type===f);
+  cv.innerHTML=`
+  <div class="view-head">
+    <div class="eyebrow">Govern</div>
+    <h1>Audit trail</h1>
+    <p class="sub">One tamper-evident thread spanning identity, credential and visit. Tell machine actions from human ones at a glance — <b style="color:var(--accent)">blue</b> is system, <b style="color:var(--magenta)">magenta</b> is a person.</p>
+  </div>
+  <div class="card">
+    <div class="toolbar">
+      <div class="seg" id="auditSeg">
+        ${[['all','All events'],['system','System'],['human','Human'],['visitor','Visitor']].map(([k,l])=>`<button data-af="${k}" class="${f===k?'on':''}">${l}</button>`).join('')}
+      </div>
+      <div class="mini-search"><span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><input placeholder="Search the trail…" id="auditSearch"></div>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn ghost sm" onclick="exportAuditCSV()" data-tip="Download a signed CSV of the events shown">${I.audit} Export CSV</button>
+        <button class="btn sm" onclick="printAuditReport()" data-tip="Open a printable day-report (Save as PDF)">Print day-report</button>
+      </div>
+    </div>
+    <div class="audit-head"><span>Timestamp</span><span></span><span>Action</span><span>Detail</span><span>Reference</span></div>
+    <div id="auditRows">${rows.map(auditRow).join('')}</div>
+    <div class="list-foot"><span>${rows.length} events shown</span><span>Immutable · each entry chained to the previous hash</span></div>
+  </div>`;
+  $('#auditSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;state._auditFilter=b.dataset.af;renderAudit();};
+  $('#auditSearch').oninput=e=>{
+    const q=e.target.value.trim().toLowerCase();
+    const r=AUDIT.filter(x=>(f==='all'||x.type===f)&&(x.action+x.sub+x.who+x.vid).toLowerCase().includes(q));
+    $('#auditRows').innerHTML=r.map(auditRow).join('');
+  };
+}
+function auditRow(r){
+  const ic=r.type==='system'?I.bolt:r.type==='human'?I.user:I.check;
+  const ref = r.vid && r.vid!=='—' ? `<span class="tnum" style="color:var(--accent);cursor:pointer" onclick="openRecord('${r.vid}')">${r.vid}</span>` : `<span class="tnum" style="color:var(--faint)">${r.vid||'—'}</span>`;
+  return `<div class="audit-row${r.live?' live':''}">
+    <span class="ts">${r.ts}${r.live?' <span class="newtag">NEW</span>':''}</span>
+    <span class="actor-dot actor-${r.type}" data-tip="${r.type==='system'?'System automation':r.type==='human'?'Human action':'Visitor action'}">${ic}</span>
+    <span><span class="a-action">${r.action}</span><div style="font-size:11px;color:var(--faint)">by ${r.who}</div></span>
+    <span class="a-subj">${r.sub}</span>
+    ${ref}
+  </div>`;
+}
+function auditRows(){ const f=state._auditFilter||'all'; return AUDIT.filter(r=>f==='all'||r.type===f); }
+function digest(str){ let h=0x811c9dc5; for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193);} return ('00000000'+(h>>>0).toString(16)).slice(-8); }
+function csvCell(s){ s=String(s==null?'':s); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
+window.exportAuditCSV=()=>{
+  const rows=auditRows();
+  const header=['Timestamp','Actor type','Actor','Action','Detail','Reference'];
+  const lines=[header.join(',')];
+  rows.forEach(r=>lines.push([r.ts,r.type,r.who,r.action,r.sub,r.vid].map(csvCell).join(',')));
+  const body=lines.join('\r\n');
+  const dg=digest(body);
+  const out=body+'\r\n\r\n# Axxession signed audit export — '+rows.length+' events — chain digest '+dg.toUpperCase();
+  const blob=new Blob([out],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='axxession-audit-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  logAudit('human',ME,'Exported audit log',rows.length+' events · CSV · digest '+dg.toUpperCase(),'—');
+  toast('CSV exported',rows.length+' events downloaded · signed with digest '+dg.toUpperCase()+'.','green',I.audit);
+};
+window.printAuditReport=()=>{
+  const rows=auditRows();
+  const today=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const sys=rows.filter(r=>r.type==='system').length, hum=rows.filter(r=>r.type==='human').length, vis=rows.filter(r=>r.type==='visitor').length;
+  const dg=digest(rows.map(r=>r.ts+r.action+r.who+r.sub).join('|'));
+  const actorLabel={system:'SYSTEM',human:'HUMAN',visitor:'VISITOR'};
+  $('#printArea').innerHTML=`
+    <div class="rpt-head">${ringMark(34,'#275788')}<div><div class="rt-word">AXXESSION</div><div class="rt-sub">Visitor Management · Audit day-report</div></div>
+      <div style="margin-left:auto;text-align:right;font-size:12px;color:#555">${today}<br>HQ Zaventem</div></div>
+    <div class="rpt-meta">
+      <div><b>${rows.length}</b>events</div>
+      <div><b>${sys}</b>system</div>
+      <div><b>${hum}</b>human</div>
+      <div><b>${vis}</b>visitor</div>
+    </div>
+    <table class="rpt-table"><thead><tr><th style="width:110px">Time</th><th style="width:70px">Actor</th><th>Action</th><th>Detail</th><th style="width:90px">Reference</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr><td>${(r.ts||'').replace('Today ','')}</td><td><span class="rpt-actor ${r.type}">${actorLabel[r.type]||r.type}</span></td><td><b>${r.action}</b><br><span style="color:#777">by ${r.who}</span></td><td>${r.sub||''}</td><td>${r.vid||'—'}</td></tr>`).join('')}</tbody></table>
+    <div class="rpt-sign"><b>Tamper-evident.</b> Each entry is chained to the previous entry's hash. Report chain digest: <b>${dg.toUpperCase()}</b>. Generated ${new Date().toLocaleString('en-GB')} by ${ME}. Axxession SA/NV · Excelsiorlaan 55, 1930 Zaventem.</div>`;
+  logAudit('human',ME,'Generated audit day-report',rows.length+' events · digest '+dg.toUpperCase(),'—');
+  setTimeout(()=>window.print(),60);
+};
+
+/* ============================================================
+   INVITE — persistent, available on every screen
+   ============================================================ */
+const userPlus='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>';
+function metricCard(label,val,ic,col,bg,foot){
+  return `<div class="metric"><div class="m-top"><span class="m-label">${label}</span><span class="m-ic" style="background:${bg};color:${col}">${ic}</span></div><div class="m-val tnum">${val}</div><div class="m-foot">${foot}</div></div>`;
+}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+const inviteState={zones:["Reception","Lobby"]};
+function openInvite(){
+  inviteState.zones=["Reception","Lobby"];
+  const m=$('#inviteModal');
+  m.innerHTML=`<div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-h"><span class="mh-ic">${I.invite}</span><div style="flex:1"><h3>Invite a visitor</h3><div class="mh-sub">They'll receive a pre-registration link and a QR invite code.</div></div><button class="mclose" onclick="closeInvite()" aria-label="Close">✕</button></div>
+    <div class="modal-b">
+      <div class="fld"><label>Visitor name</label><input class="field" id="iv_name" placeholder="Full name"></div>
+      <div class="fld"><label>Email</label><input class="field" id="iv_email" placeholder="name@company.com"></div>
+      <div class="fld"><label>Company</label><input class="field" id="iv_co" placeholder="Company"></div>
+      <div class="fld"><label>Visitor type</label><select class="field" id="iv_type">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div>
+      <div class="fld"><label>Host</label><select class="field" id="iv_host">${HOSTS.map(h=>`<option>${h}</option>`).join('')}</select></div>
+      <div class="fld"><label>Site</label><select class="field" id="iv_site">${SITES.map(s=>`<option>${s}</option>`).join('')}</select></div>
+      <div class="fld"><label>Date</label><input class="field" type="date" id="iv_date" value="${todayISO()}"></div>
+      <div class="fld"><label>Arrival time</label><input class="field" type="time" id="iv_time" value="09:30"></div>
+      <div class="fld"><label>Purpose</label><select class="field" id="iv_purpose">${PURPOSES.map(p=>`<option>${p}</option>`).join('')}</select></div>
+      <div class="fld"><label>Duration</label><select class="field" id="iv_dur"><option>1 hour</option><option selected>2 hours</option><option>Half day</option><option>Full day</option></select></div>
+      <div class="fld full"><label>Access zones</label><div class="zonesel" id="iv_zones">${ZONES.map(z=>`<span class="zsel ${inviteState.zones.includes(z)?'on':''}" data-z="${z}">${z}</span>`).join('')}</div></div>
+      <div class="fld full"><label>Onboarding flow (from home)</label><select class="field" id="iv_onboard"><option value="">None — register at the kiosk</option>${ONBOARDING.map(o=>`<option value="${o.name}">${o.name} · ${o.tasks.length} steps</option>`).join('')}</select></div>
+      <div class="fld inline"><label>Require NDA</label><span class="toggle on" id="iv_nda" onclick="this.classList.toggle('on')"><span class="kn"></span></span></div>
+      <div class="fld inline"><label>Escort required</label><span class="toggle" id="iv_esc" onclick="this.classList.toggle('on')"><span class="kn"></span></span></div>
+    </div>
+    <div class="modal-f"><span class="mf-note">${I.screen} Watchlist screening runs automatically on send</span><button class="btn ghost" onclick="closeInvite()">Cancel</button><button class="btn" onclick="sendInvite()">Send invitation</button></div>
+  </div>`;
+  m.classList.add('open');
+  $('#iv_zones').onclick=e=>{const z=e.target.closest('[data-z]');if(!z)return;z.classList.toggle('on');const v=z.dataset.z;const i=inviteState.zones.indexOf(v);i>=0?inviteState.zones.splice(i,1):inviteState.zones.push(v);};
+  setTimeout(()=>{const n=$('#iv_name');if(n)n.focus();},60);
+}
+window.openInvite=openInvite;
+window.closeInvite=()=>$('#inviteModal').classList.remove('open');
+window.sendInvite=()=>{
+  const name=($('#iv_name').value||'').trim()||'New Visitor';
+  const parts=name.split(' ');
+  const fn=parts[0], ln=parts.slice(1).join(' ')||'';
+  const t=$('#iv_time').value||'09:30';
+  const dh=parseInt(t,10)||9;
+  const v={
+    id:"VIS-"+String(100000+VISITS.length),
+    fn,ln,name,
+    company:($('#iv_co').value||'').trim()||'—',
+    type:$('#iv_type').value, host:$('#iv_host').value, site:$('#iv_site').value,
+    purpose:$('#iv_purpose').value, status:'expected',
+    expIn:t, expOut:pad(Math.min(dh+2,19))+':'+t.slice(3,5),
+    inAt:null,outAt:null,badge:null,
+    escort:$('#iv_esc').classList.contains('on'),
+    nda:false, ndaRequired:$('#iv_nda').classList.contains('on'),
+    zones:inviteState.zones.slice(),
+    onboarding:($('#iv_onboard')?$('#iv_onboard').value:'')||'',
+    initials:(fn[0]+(ln[0]||'')).toUpperCase(),
+    invited:true
+  };
+  VISITS.unshift(v);
+  logAudit('human', v.host, 'Sent invitation', v.name+' · '+v.company, v.id);
+  if(v.onboarding) logAudit('system','Automation','Assigned onboarding flow', v.onboarding+' → '+v.name, v.id);
+  logAudit('system','Automation','Watchlist screening queued', v.name+' · pre-registration link issued', v.id);
+  closeInvite();
+  toast("Invitation sent",name+" will get a pre-registration link & QR code. Screening queued.","green",I.invite);
+  go('invitations');
+};
+window.openEmailModal=(id)=>{
+  const v=VISITS.find(x=>x.id===id); if(!v)return;
+  state._emailTarget=id;
+  const m=$('#inviteModal');
+  m.innerHTML=`<div class="modal" onclick="event.stopPropagation()" style="max-width:520px">
+    <div class="modal-h"><span class="mh-ic">${I.mail}</span><div style="flex:1"><h3>Send an email</h3><div class="mh-sub">To ${v.name} · ${v.company}</div></div><button class="mclose" onclick="closeInvite()" aria-label="Close">✕</button></div>
+    <div style="padding:10px 16px 16px">
+      ${EMAILS.map(e=>`<div class="em-item" style="border-bottom:1px solid var(--soft)">
+        <span class="emi-ic">${I.mail}</span>
+        <div class="emi-b"><b>${e.name}</b><span>${e.trigger}</span></div>
+        ${e.enabled?'':'<span class="badge b-muted" style="margin-right:6px"><span class="bd"></span>Paused</span>'}
+        <button class="btn sm" onclick="sendVisitorEmail('${e.id}')">Send</button>
+      </div>`).join('')}
+    </div>
+    <div class="modal-f"><span class="mf-note">${I.audit} Each send is recorded in this visit's trail</span><button class="btn ghost" onclick="closeInvite()">Close</button></div>
+  </div>`;
+  m.classList.add('open');
+};
+window.sendVisitorEmail=(emId)=>{
+  const v=VISITS.find(x=>x.id===state._emailTarget); const e=EMAILS.find(x=>x.id===emId);
+  if(!v||!e)return;
+  logAudit('human',ME,'Sent email · '+e.name, v.name+' · '+v.company, v.id);
+  closeInvite();
+  toast("Email sent",'"'+e.name+'" sent to '+v.name+'.','green',I.mail);
+  openRecord(v.id);
+};
+
+/* ============================================================
+   VIEW: INVITATIONS
+   ============================================================ */
+function invitationList(){return VISITS.filter(v=>v.status==='expected'||v.status==='pending');}
+function preRegState(v){
+  if(v.status==='pending')return {label:'Awaiting approval',cls:'b-gold'};
+  if(v.nda)return {label:'Pre-registered',cls:'b-green'};
+  if(v.invited)return {label:'Invite sent',cls:'b-muted'};
+  return {label:'Invited',cls:'b-muted'};
+}
+function renderInvitations(){
+  const cv=$('#canvas');
+  const list=invitationList();
+  const sent=list.length, prereg=list.filter(v=>v.nda).length, awaiting=list.filter(v=>v.status==='pending').length;
+  const rows=list.slice(0,50);
+  cv.innerHTML=`
+  <div class="view-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px">
+    <div><div class="eyebrow">Invite & screen</div><h1>Invitations</h1><p class="sub">Every invite from sent to ready-on-the-day. Pre-registration and watchlist screening happen before the visitor ever reaches the door.</p></div>
+    <button class="btn-invite" onclick="openInvite()">${userPlus} Invite visitor</button>
+  </div>
+  <div class="metrics" style="grid-template-columns:repeat(4,1fr)">
+    ${metricCard("Invitations open",sent,I.invite,"var(--accent)","var(--accent-soft)","in the pipeline")}
+    ${metricCard("Pre-registered",prereg,I.check,"var(--green)","var(--green-soft)","details &amp; NDA done")}
+    ${metricCard("Awaiting approval",awaiting,I.screen,"var(--gold)","var(--gold-soft)","flagged by screening")}
+    ${metricCard("Scheduled today",Math.max(sent-awaiting,0),I.clock,"var(--muted)","var(--soft)","expected arrivals")}
+  </div>
+  <div class="card" style="margin-bottom:18px"><div class="import-card">
+    <span class="imp-ic">${I.visitors}</span>
+    <div style="flex:1"><b style="font-size:13.5px">Bulk invite from a meeting</b><div style="font-size:12px;color:var(--muted)">Import attendees from a calendar invite or CSV — everyone gets pre-registration in one go.</div></div>
+    <button class="btn ghost sm" onclick="toast('Import started','Pick a meeting or drop a CSV of attendees.','accent')">Import attendees</button>
+  </div></div>
+  <div class="card">
+    <div class="card-h"><h3>All invitations</h3><span class="ch-sub">${sent} open</span></div>
+    <div class="inv-head"><span>Visitor</span><span>Host · site</span><span>Window</span><span>Pre-registration</span><span></span></div>
+    <div id="invRows">${rows.map(invRow).join('')}</div>
+  </div>`;
+  $('#invRows').onclick=e=>{
+    const b=e.target.closest('[data-resend]'); if(b){e.stopPropagation();toast('Invite re-sent',b.dataset.resend+' got a fresh link.','accent',I.invite);return;}
+    const r=e.target.closest('[data-id]'); if(r)openRecord(r.dataset.id);
+  };
+}
+function invRow(v){
+  const p=preRegState(v);
+  return `<div class="inv-row" data-id="${v.id}">
+    <div style="display:flex;align-items:center;gap:11px;min-width:0"><span style="width:32px;height:32px;border-radius:9px;background:var(--blue-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:11.5px;flex-shrink:0">${v.initials}</span><div style="min-width:0"><b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v.name}</b><span style="font-size:11.5px;color:var(--muted)">${v.company} · ${v.type}</span></div></div>
+    <div style="font-size:12.5px;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v.host}</div><div style="color:var(--muted);font-size:11.5px">${v.site}</div></div>
+    <div class="tnum" style="font-size:12.5px">${v.expIn}–${v.expOut}</div>
+    <div><span class="badge ${p.cls}"><span class="bd"></span>${p.label}</span></div>
+    <div style="text-align:right"><button class="btn ghost sm" data-resend="${v.name}">Resend</button></div>
+  </div>`;
+}
+
+/* ============================================================
+   VIEW: SCREENING
+   ============================================================ */
+const SCREEN_SOURCES=[
+  {on:true,name:"Internal denied-persons list",desc:"People barred from the estate"},
+  {on:true,name:"Sanctions & denied-party (PEP/OFAC)",desc:"Global watchlists, refreshed daily"},
+  {on:true,name:"Government ID document check",desc:"Validate ID at the kiosk on arrival"},
+  {on:false,name:"Repeat-visitor reputation",desc:"Prior overstays & incidents"}
+];
+function renderScreening(){
+  const cv=$('#canvas');
+  const queue=VISITS.filter(v=>v.status==='pending'||v.status==='denied').slice(0,8);
+  cv.innerHTML=`
+  <div class="view-head"><div class="eyebrow">Invite & screen</div><h1>Screening</h1><p class="sub">Watchlist and denied-party checks run on every pre-registration. Clear visits pass silently; hits are held here for a person to clear or deny — and every override is logged.</p></div>
+  <div class="metrics" style="grid-template-columns:repeat(4,1fr)">
+    ${metricCard("Screened this week",284,I.screen,"var(--accent)","var(--accent-soft)","automatic")}
+    ${metricCard("Cleared",271,I.check,"var(--green)","var(--green-soft)","no action needed")}
+    ${metricCard("Flagged for review",C.pending,I.alert,"var(--gold)","var(--gold-soft)","awaiting a decision")}
+    ${metricCard("Denied",C.denied,I.alert,"var(--red)","var(--red-soft)","blocked at the gate")}
+  </div>
+  <div class="grid" style="grid-template-columns:1.4fr 1fr">
+    <div class="card">
+      <div class="card-h"><h3>Review queue</h3><span class="ch-sub">${queue.length} need a decision</span></div>
+      <div class="card-b" style="padding:6px 18px">${queue.map(screenRow).join('')||'<div style="padding:20px;color:var(--muted)">Queue clear — nothing waiting.</div>'}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card"><div class="card-h"><h3>Screening sources</h3></div><div class="card-b" id="srcList">${SCREEN_SOURCES.map((s,i)=>`<div class="cfg-row"${i===SCREEN_SOURCES.length-1?' style="border:none"':''}><div class="cfg-l"><b>${s.name}</b><span>${s.desc}</span></div><span class="toggle ${s.on?'on':''}" data-src="${i}"><span class="kn"></span></span></div>`).join('')}</div></div>
+      <div class="card"><div class="card-h"><h3>Decision rules</h3></div><div class="card-b">
+        <div class="cfg-row"><div class="cfg-l"><b>On a confirmed hit</b><span>Exact match to denied list</span></div><span class="badge b-red"><span class="bd"></span>Auto-deny</span></div>
+        <div class="cfg-row"><div class="cfg-l"><b>On a possible match</b><span>Fuzzy / partial name</span></div><span class="badge b-gold"><span class="bd"></span>Hold for review</span></div>
+        <div class="cfg-row" style="border:none"><div class="cfg-l"><b>Restricted-zone request</b><span>Server room, Lab wing…</span></div><span class="badge b-accent"><span class="bd"></span>Route to host</span></div>
+      </div></div>
+    </div>
+  </div>`;
+  $('#srcList').onclick=e=>{const t=e.target.closest('[data-src]');if(!t)return;const i=+t.dataset.src;SCREEN_SOURCES[i].on=!SCREEN_SOURCES[i].on;t.classList.toggle('on');toast(SCREEN_SOURCES[i].on?'Source enabled':'Source disabled',SCREEN_SOURCES[i].name,SCREEN_SOURCES[i].on?'green':'gold');};
+}
+function screenRow(v){
+  const denied=v.status==='denied';
+  return `<div class="exc">
+    <span class="ex-ic" style="background:${denied?'var(--red-soft)':'var(--gold-soft)'};color:${denied?'var(--red)':'var(--gold)'}">${I.screen}</span>
+    <div class="ex-body"><div class="t">${v.name} <span style="color:var(--muted);font-weight:500">· ${v.company}</span></div><div class="d">${denied?'Confirmed match on denied-persons list':'Possible match — needs a human decision'} · host ${v.host}</div></div>
+    <div style="display:flex;gap:6px;flex-shrink:0">
+      ${denied?'':`<button class="btn sm" onclick="screenAct('${v.id}','clear')">Clear</button>`}
+      <button class="btn sm magenta" onclick="screenAct('${v.id}','override')">Override</button>
+      <button class="btn sm danger" onclick="screenAct('${v.id}','deny')">Deny</button>
+    </div>
+  </div>`;
+}
+window.screenAct=(id,act)=>{
+  const v=VISITS.find(x=>x.id===id);if(!v)return;
+  if(act==='clear'){v.status='expected';v.nda=true;logAudit('human',ME,'Cleared screening flag',v.name+' · confirmed not a match',id);toast('Cleared',v.name+' passed review — invitation confirmed.','green');}
+  if(act==='override'){v.status='overrule';logAudit('human',ME,'Overrode screening flag',v.name+' · approved despite flag',id);toast('Override logged',v.name+' approved despite the flag — recorded in the audit trail.','magenta',I.user);}
+  if(act==='deny'){v.status='denied';logAudit('human',ME,'Denied visit',v.name+' · watchlist match',id);toast('Visit denied',v.name+' blocked; host notified.','red',I.alert);}
+  renderScreening();
+};
+
+/* ============================================================
+   VIEW: ZONE ACCESS (multi-site matrix)
+   ============================================================ */
+const VTYPES=["Guest","Contractor","Vendor","VIP","Auditor"];
+function defaultCell(type,zone){
+  if(['Reception','Lobby','Cafeteria','Parking','Meeting rooms L1'].includes(zone))return 'yes';
+  if(zone==='Loading bay')return (type==='Vendor'||type==='Contractor')?'yes':'no';
+  if(zone==='Executive L8')return type==='VIP'?'yes':(type==='Auditor'?'esc':'no');
+  if(type==='Guest')return 'no';
+  if(type==='Auditor')return 'yes';
+  return 'esc';
+}
+function buildMatrix(){const m={};SITES.forEach(s=>{m[s]={};VTYPES.forEach(t=>{m[s][t]={};ZONES.forEach(z=>{m[s][t][z]=defaultCell(t,z);});});});return m;}
+const CELL_NEXT={yes:'esc',esc:'no',no:'yes'};
+const CELL_GLYPH={yes:'✓',esc:'Esc',no:'—'};
+const CELL_LABEL={yes:'allowed',esc:'escorted',no:'denied'};
+window.publishZones=()=>{
+  logAudit('human',ME,'Published zone access map',state.zoneSite+' · defaults pushed to readers','—');
+  toast('Map published','Zone defaults pushed to readers across '+state.zoneSite+'.','accent',I.door);
+};
+function renderZones(){
+  if(!state.zoneMatrix)state.zoneMatrix=buildMatrix();
+  if(!state.zoneSite)state.zoneSite=SITES[0];
+  const cv=$('#canvas');
+  const M=state.zoneMatrix[state.zoneSite];
+  cv.innerHTML=`
+  <div class="view-head"><div class="eyebrow">Govern · multi-site</div><h1>Zone access</h1><p class="sub">The default access map per site — which visitor type may enter which zone, and where an escort is required. Click any cell to change it: <span style="color:var(--green);font-weight:600">✓ allowed</span>, <span style="color:#9a7400;font-weight:600">Esc escorted</span>, <span style="color:var(--faint);font-weight:600">— denied</span>.</p></div>
+  <div class="card" style="margin-bottom:16px"><div class="card-b" style="padding:16px 18px"><div class="site-pills" id="sitePills">${SITES.map(s=>`<button class="site-pill ${s===state.zoneSite?'on':''}" data-site="${s}">${s}</button>`).join('')}</div></div></div>
+  <div class="card">
+    <div class="card-h"><h3>${state.zoneSite} — default access matrix</h3><span class="ch-sub">visitor type × zone</span><button class="btn ghost sm" style="margin-left:auto" onclick="publishZones()">Publish to readers</button></div>
+    <div class="card-b" style="overflow-x:auto">
+      <table class="matrix"><thead><tr><th>Zone</th>${VTYPES.map(t=>`<th>${t}</th>`).join('')}</tr></thead>
+      <tbody id="matrixBody">${ZONES.map(z=>`<tr><td>${z}</td>${VTYPES.map(t=>`<td><span class="mcell ${M[t][z]}" data-t="${t}" data-z="${z}">${CELL_GLYPH[M[t][z]]}</span></td>`).join('')}</tr>`).join('')}</tbody></table>
+    </div>
+  </div>`;
+  $('#sitePills').onclick=e=>{const b=e.target.closest('[data-site]');if(!b)return;state.zoneSite=b.dataset.site;renderZones();};
+  $('#matrixBody').onclick=e=>{const c=e.target.closest('.mcell');if(!c)return;const t=c.dataset.t,z=c.dataset.z;const nx=CELL_NEXT[M[t][z]];M[t][z]=nx;c.className='mcell '+nx;c.textContent=CELL_GLYPH[nx];logAudit('human',ME,'Changed zone access',state.zoneSite+' · '+t+' in '+z+' → '+CELL_LABEL[nx],'—');};
+}
+
+/* ============================================================
+   VIEW: BADGING (handoff to credential lifecycle)
+   ============================================================ */
+function renderBadging(){
+  const cv=$('#canvas');
+  const v=VISITS.find(x=>x.badge)||VISITS[0];
+  const bid=v.badge||'BD-4710';
+  cv.innerHTML=`
+  <div class="view-head"><div class="eyebrow">Operate · handoff to credential lifecycle</div><h1>Badging</h1><p class="sub">Where a visit becomes a credential — the same token the Credential product governs. See what the eye reads on the badge next to what the chip actually holds. The audit trail is shared across both products.</p></div>
+  <div class="card" style="margin-bottom:18px"><div class="card-h"><h3>Issued credential</h3><span class="ch-sub">${v.name} · ${bid}</span><span class="badge b-accent" style="margin-left:auto"><span class="bd"></span>Bound to visit ${v.id}</span></div>
+  <div class="card-b"><div class="badge-grid">
+    <div>
+      <div class="id-badge"><div class="ib-top"></div><div class="ib-body">
+        <div class="ib-head"><div style="display:flex;gap:7px;align-items:center">${ringMark(20,'#275788')}<b style="letter-spacing:.12em;font-size:11px">VISITOR</b></div><span class="badge b-gold" style="height:19px"><span class="bd"></span>Today only</span></div>
+        <div style="display:flex;gap:13px;margin-top:14px">
+          <div class="ib-photo">${I.user}</div>
+          <div style="min-width:0"><div style="font-weight:700;font-size:15px">${v.name}</div><div style="font-size:12px;color:var(--muted)">${v.company}</div><div class="tnum" style="font-size:12px;color:var(--muted);margin-top:6px">${bid}</div><div style="font-size:11px;color:var(--muted)">Valid to ${v.expOut}</div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px"><div style="font-size:10.5px;color:var(--faint);line-height:1.4">Host ${v.host}<br>${v.site}</div><div style="width:46px;height:46px;background:repeating-linear-gradient(45deg,var(--ink) 0 3px,#fff 3px 6px);border-radius:6px" data-tip="Visit QR — scannable at any reader"></div></div>
+      </div></div>
+      <div style="text-align:center;margin-top:12px;font-size:11.5px;color:var(--muted)">↑ what the eye sees</div>
+    </div>
+    <div>
+      <div class="eyebrow" style="margin-bottom:8px">What the chip holds</div>
+      <div class="chip-panel">
+        <div class="chip-row"><span class="ck">Technology</span><span class="cv">MIFARE DESFire EV3</span></div>
+        <div class="chip-row"><span class="ck">Encoding profile</span><span class="cv">Visitor-DESFire-EV3</span></div>
+        <div class="chip-row"><span class="ck">Application ID (AID)</span><span class="cv">F1 92 04</span></div>
+        <div class="chip-row"><span class="ck">Diversified key</span><span class="cv">Per-credential · HSM</span></div>
+        <div class="chip-row"><span class="ck">Access data on chip</span><span class="cv">${v.id} · ${v.zones.length} zones</span></div>
+        <div class="chip-row"><span class="ck">Validity</span><span class="cv">Until ${v.expOut} today</span></div>
+        <div class="chip-row"><span class="ck">PIN / biometric</span><span class="cv">None (visitor)</span></div>
+        <div class="chip-row"><span class="ck">Anti-passback</span><span class="cv">On</span></div>
+      </div>
+      <div style="margin-top:14px;padding:12px 14px;background:var(--blue-soft);border:1px solid #dde7f1;border-radius:11px;font-size:12.5px;color:var(--deep);display:flex;gap:9px"><span style="flex-shrink:0;margin-top:1px">${I.badge}</span><div>The <b>Visitor-DESFire-EV3</b> profile and its keys are governed in the <b>Credential</b> product. Issuing here binds this visit to that profile and writes a shared audit entry.</div></div>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn" onclick="logAudit('human','${ME}','Re-encoded badge','${bid} · binding preserved','${v.id}');toast('Re-encoded','New badge encoded; visit binding preserved.','green',I.badge)">Re-encode</button><button class="btn ghost" onclick="logAudit('system','Automation','Issued mobile pass','${v.name} · NFC wallet','${v.id}');toast('Mobile pass sent','NFC wallet pass issued.','accent')">Issue mobile pass</button><button class="btn danger" onclick="logAudit('human','${ME}','Revoked badge','${bid} · blocklisted fleet-wide','${v.id}');toast('Revoked','${bid} blocklisted fleet-wide &amp; sanitised.','red',I.alert)">Revoke</button></div>
+    </div>
+  </div></div></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card"><div class="card-h"><h3>Issuance stations</h3><span class="ch-sub">across the estate</span></div><div class="card-b" style="padding:6px 20px">
+      ${[['Reception desk encoder','HQ Zaventem · online','b-green','Ready'],['Print & encode bureau','Antwerp Plant · online','b-green','Ready'],['Mobile provisioning','NFC + BLE wallet · online','b-green','Ready'],['Desktop encoder','Ghent R&D · firmware update','b-gold','Updating']].map(s=>`<div class="station"><span class="st-ic">${I.print}</span><div style="flex:1"><b style="font-size:13px">${s[0]}</b><div style="font-size:11.5px;color:var(--muted)">${s[1]}</div></div><span class="badge ${s[2]}"><span class="bd"></span>${s[3]}</span></div>`).join('')}
+    </div></div>
+    <div class="card"><div class="card-h"><h3>Chain of custody</h3><span class="ch-sub">shared audit thread</span><button class="btn ghost sm" style="margin-left:auto" onclick="go('audit')">Full trail →</button></div><div class="card-b" style="padding:6px 20px">
+      ${[['var(--accent)','Encoded & bound',bid+' written with diversified key'],['var(--accent)','Loaded to readers','accepted on '+v.zones.length+' OSDP readers'],['var(--green)','Handed to visitor','at reception · '+(v.inAt||'09:32')],['var(--muted)','On revoke','badge sanitised · certificate of destruction']].map(a=>`<div class="exc" style="padding:11px 6px"><span style="width:8px;height:8px;border-radius:50%;background:${a[0]};flex-shrink:0"></span><div class="ex-body"><div class="t" style="font-size:12.5px">${a[1]}</div><div class="d">${a[2]}</div></div></div>`).join('')}
+    </div></div>
+  </div>`;
+}
+
+/* ============================================================
+   VIEW: ONBOARDING (pre-arrival flows attached at invite)
+   ============================================================ */
+const OB_TASKS={
+  confirm:{icon:I.register,name:"Confirm your details",desc:"Name, company, arrival time"},
+  photo:{icon:I.user,name:"Add a photo",desc:"Used on your visitor badge"},
+  id:{icon:I.badge,name:"Upload a photo ID",desc:"Verified on arrival"},
+  nda:{icon:I.register,name:"Sign the NDA",desc:"Confidentiality agreement"},
+  induction:{icon:I.screen,name:"Safety induction",desc:"3-min video + short quiz"},
+  health:{icon:I.screen,name:"Health declaration",desc:"Required for site access"},
+  parking:{icon:I.door,name:"Pre-book parking",desc:"Reserve a visitor bay"},
+  terms:{icon:I.check,name:"Accept visit terms",desc:"House rules & privacy notice"},
+  directions:{icon:I.building,name:"Save directions",desc:"How to reach your host"}
+};
+const OB_ORDER=["confirm","photo","id","nda","induction","health","parking","terms","directions"];
+let ONBOARDING=[
+  {id:"ob_std",name:"Standard guest onboarding",audience:"Guest",desc:"Light pre-arrival for everyday visitors",tasks:["confirm","photo","terms"],required:{confirm:true,photo:false,terms:true}},
+  {id:"ob_con",name:"Contractor onboarding",audience:"Contractor",desc:"Full safety induction before first day",tasks:["confirm","id","nda","induction","health","parking"],required:{confirm:true,id:true,nda:true,induction:true,health:true,parking:false}},
+  {id:"ob_vip",name:"VIP fast-track",audience:"VIP",desc:"Minimal — confirm & directions only",tasks:["confirm","directions"],required:{confirm:true,directions:false}}
+];
+function renderOnboarding(){
+  if(state.obSel==null)state.obSel=0;
+  if(state.obSel>=ONBOARDING.length)state.obSel=0;
+  const cv=$('#canvas');
+  const f=ONBOARDING[state.obSel];
+  cv.innerHTML=`
+  <div class="view-head"><div class="eyebrow">Invite & screen</div><h1>Onboarding flows</h1><p class="sub">What a visitor does <b>from home</b> before they arrive. Build a flow, attach it when you invite someone, and they arrive already pre-registered, screened and signed — so check-in takes seconds.</p></div>
+  <div class="onboard-grid">
+    <div>
+      <div class="card"><div class="card-h"><h3>Flows</h3><button class="btn sm" style="margin-left:auto" onclick="obNew()">＋ New</button></div>
+      <div class="card-b" style="padding:14px">${ONBOARDING.map((o,i)=>`<div class="flow-card ${i===state.obSel?'on':''}" onclick="obSelect(${i})"><b>${o.name}</b><div class="fc-sub">${o.desc}</div><div class="fc-meta"><span class="badge b-accent"><span class="bd"></span>${o.audience}</span><span style="font-size:11px;color:var(--muted)">${o.tasks.length} steps</span></div></div>`).join('')}</div></div>
+    </div>
+    <div>
+      <div class="card"><div class="card-h"><h3>Edit flow</h3><span class="ch-sub">drag to reorder</span></div>
+      <div class="card-b">
+        <div class="fld" style="margin-bottom:13px"><label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:6px">Flow name</label><input class="field" id="obName" value="${f.name}"></div>
+        <div class="fld" style="margin-bottom:16px"><label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:6px">Audience</label><select class="field" id="obAud">${TYPES.map(t=>`<option ${t===f.audience?'selected':''}>${t}</option>`).join('')}</select></div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Steps the visitor completes</div>
+        <div id="obTasks">${f.tasks.map((tid,i)=>obTaskRow(tid,i,f)).join('')}</div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 8px">Add a step</div>
+        <div class="palette" id="obPalette">${OB_ORDER.filter(t=>!f.tasks.includes(t)).map(t=>`<button class="pal-chip" onclick="obAdd('${t}')">${I.plus} ${OB_TASKS[t].name}</button>`).join('')||'<span style="font-size:12px;color:var(--muted)">All steps added.</span>'}</div>
+      </div>
+      <div class="rec-actions"><button class="btn" onclick="obSave()">Save flow</button><button class="btn ghost" onclick="toast('Test link sent','A preview of this flow was emailed to you.','accent',I.mail)">Send me a test</button></div>
+      </div>
+    </div>
+    <div>
+      <div class="device-wrap">
+        <div class="device"><span class="cam"></span><div class="screen home-screen" id="homeScreen"></div></div>
+        <div class="device-cap">What the visitor sees <b>from home</b></div>
+      </div>
+    </div>
+  </div>`;
+  $('#obName').oninput=()=>{f.name=$('#obName').value;};
+  $('#obAud').onchange=()=>{f.audience=$('#obAud').value;};
+  enableSortable($('#obTasks'), f.tasks, ()=>{ renderOnboardingTasks(); renderHome(); });
+  $('#obTasks').onclick=e=>{
+    const req=e.target.closest('[data-req]'); if(req){const tid=req.dataset.req;f.required[tid]=!f.required[tid];renderOnboardingTasks();renderHome();return;}
+    const x=e.target.closest('[data-rm]'); if(x){const tid=x.dataset.rm;f.tasks=f.tasks.filter(t=>t!==tid);renderOnboarding();return;}
+  };
+  renderHome();
+}
+function obTaskRow(tid,i,f){
+  const t=OB_TASKS[tid]; const req=f.required[tid];
+  return `<div class="ob-task" data-idx="${i}">
+    <span class="s-grab" data-tip="Drag to reorder">${I.grip}</span>
+    <span class="ot-ic">${t.icon}</span>
+    <div class="ot-info"><b>${t.name}</b><span>${t.desc}</span></div>
+    <span class="req-pill ${req?'on':'off'}" data-req="${tid}" data-tip="Toggle required">${req?'Required':'Optional'}</span>
+    <button class="ot-x" data-rm="${tid}" data-tip="Remove">${I.trash}</button>
+  </div>`;
+}
+function renderOnboardingTasks(){
+  const f=ONBOARDING[state.obSel];
+  const c=$('#obTasks'); if(!c)return;
+  c.innerHTML=f.tasks.map((tid,i)=>obTaskRow(tid,i,f)).join('');
+  enableSortable(c, f.tasks, ()=>{ renderOnboardingTasks(); renderHome(); });
+}
+function renderHome(){
+  const f=ONBOARDING[state.obSel];
+  const done=Math.min(1,f.tasks.length); // pretend first step done
+  const pct=f.tasks.length?Math.round((1/f.tasks.length)*100):0;
+  const hs=$('#homeScreen'); if(!hs)return;
+  hs.innerHTML=`
+    <div class="hs-head">${ringMark(34,'#ffffff')}<div class="hh-t">Before you visit</div><div class="hh-s">Axxession · HQ Zaventem</div></div>
+    <div class="hs-body">
+      <div style="font-size:12px;color:var(--muted)">Hi Anouk — a few quick steps so your arrival is smooth.</div>
+      <div class="hs-prog"><div class="pf" style="width:${pct}%"></div></div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px">${1} of ${f.tasks.length} done</div>
+      ${f.tasks.map((tid,i)=>{const t=OB_TASKS[tid];const isDone=i===0;return `<div class="hs-task ${isDone?'done':''}"><span class="hc">${isDone?I.check:''}</span><div class="ht"><b>${t.name}</b><span>${t.desc}</span></div>${f.required[tid]?'<span class="hs-req">REQUIRED</span>':''}</div>`;}).join('')}
+      <div class="ks-btn" style="margin-top:6px">Continue →</div>
+    </div>`;
+}
+window.obSelect=(i)=>{state.obSel=i;renderOnboarding();};
+window.obAdd=(tid)=>{const f=ONBOARDING[state.obSel];f.tasks.push(tid);if(f.required[tid]==null)f.required[tid]=false;renderOnboarding();};
+window.obNew=()=>{ONBOARDING.push({id:"ob_"+Date.now(),name:"New onboarding flow",audience:"Guest",desc:"Custom pre-arrival flow",tasks:["confirm","terms"],required:{confirm:true,terms:true}});state.obSel=ONBOARDING.length-1;renderOnboarding();toast("Flow created","Add steps and attach it when you invite someone.","green");};
+window.obSave=()=>{const f=ONBOARDING[state.obSel];logAudit('human',ME,'Saved onboarding flow',f.name+' · '+f.tasks.length+' steps','—');toast("Flow saved",f.name+" is ready to attach to invitations.","green",I.check);};
+
+/* ============================================================
+   VIEW: EMAIL TEMPLATES + editor
+   ============================================================ */
+const EMAIL_VARS=["visitor.name","visitor.company","host.name","visit.date","visit.time","site","onboarding.link","qr.code"];
+const EMAIL_SAMPLE={"visitor.name":"Anouk Janssens","visitor.company":"Northwind Logistics","host.name":"Dr. M. Verlinden","visit.date":"Tue 30 Jun","visit.time":"09:30","site":"HQ Zaventem","onboarding.link":"[ Complete pre-arrival → ]","qr.code":"[ QR code ]"};
+let EMAILS=[
+  {id:"em_invite",name:"Invitation",trigger:"When a host invites a visitor",enabled:true,subject:"You are invited to {{site}} on {{visit.date}}",body:"<p>Hi {{visitor.name}},</p><p>{{host.name}} has invited you to <b>{{site}}</b> on {{visit.date}} at {{visit.time}}.</p><p>Please complete your pre-arrival steps so check-in takes seconds:</p><p>{{onboarding.link}}</p><p>Bring this code to the kiosk on arrival: {{qr.code}}</p><p>See you soon.</p>"},
+  {id:"em_remind",name:"Pre-registration reminder",trigger:"24h before, if not pre-registered",enabled:true,subject:"One quick step before your visit to {{site}}",body:"<p>Hi {{visitor.name}},</p><p>Your visit is tomorrow and your pre-arrival steps are not finished yet — it takes about two minutes:</p><p>{{onboarding.link}}</p>"},
+  {id:"em_approved",name:"Visit approved",trigger:"When screening clears or host approves",enabled:true,subject:"You are all set for {{site}}",body:"<p>Hi {{visitor.name}},</p><p>Good news — your visit on {{visit.date}} is confirmed. We look forward to welcoming you.</p>"},
+  {id:"em_denied",name:"Visit declined",trigger:"When a visit is denied",enabled:false,subject:"About your visit request",body:"<p>Hi {{visitor.name}},</p><p>Unfortunately we are unable to confirm your visit at this time. Please contact your host, {{host.name}}.</p>"},
+  {id:"em_arrival",name:"Host arrival notice",trigger:"When the visitor checks in",enabled:true,subject:"{{visitor.name}} has arrived",body:"<p>Hi {{host.name}},</p><p><b>{{visitor.name}}</b> from {{visitor.company}} just checked in at {{site}} reception.</p>"},
+  {id:"em_thanks",name:"Check-out thank you",trigger:"When the visitor checks out",enabled:true,subject:"Thanks for visiting {{site}}",body:"<p>Hi {{visitor.name}},</p><p>Thanks for visiting today. Your visitor badge has been deactivated. Safe travels.</p>"}
+];
+function renderEmails(){
+  if(state.emailSel==null)state.emailSel=0;
+  const cv=$('#canvas');
+  const e=EMAILS[state.emailSel];
+  cv.innerHTML=`
+  <div class="view-head"><div class="eyebrow">Comms</div><h1>Email templates</h1><p class="sub">The messages Axxession sends across the visit lifecycle. Edit the copy, drop in variables like the visitor's name or the onboarding link, and see a live preview of the branded email.</p></div>
+  <div class="email-grid">
+    <div class="card"><div class="card-h"><h3>Templates</h3></div>
+      <div id="emList">${EMAILS.map((m,i)=>`<div class="em-item ${i===state.emailSel?'on':''}" data-pick="${i}"><span class="emi-ic">${I.mail}</span><div class="emi-b"><b>${m.name}</b><span>${m.trigger}</span></div><span class="toggle ${m.enabled?'on':''}" data-en="${i}" data-tip="${m.enabled?'Sending':'Paused'}"><span class="kn"></span></span></div>`).join('')}</div>
+    </div>
+    <div>
+      <div class="card"><div class="card-h"><h3>${e.name}</h3><span class="ch-sub">${e.trigger}</span></div>
+      <div class="card-b">
+        <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:6px">Subject</label>
+        <input class="field" id="emSubject" value="${e.subject.replace(/"/g,'&quot;')}" style="margin-bottom:14px">
+        <label style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:6px">Body</label>
+        <div class="em-toolbar">
+          <button class="em-tb" data-cmd="bold" data-tip="Bold" style="font-weight:800">B</button>
+          <button class="em-tb" data-cmd="italic" data-tip="Italic" style="font-style:italic">I</button>
+          <button class="em-tb" data-cmd="underline" data-tip="Underline" style="text-decoration:underline">U</button>
+          <span class="em-tb-sep"></span>
+          <button class="em-tb" data-cmd="insertUnorderedList" data-tip="Bulleted list">•</button>
+          <button class="em-tb" data-cmd="createLink" data-tip="Link">🔗</button>
+        </div>
+        <div class="em-body" id="emBody" contenteditable="true">${e.body}</div>
+        <div class="var-row">${EMAIL_VARS.map(v=>`<button class="var-chip" data-var="${v}">+ {{${v}}}</button>`).join('')}</div>
+      </div>
+      <div class="rec-actions"><button class="btn" onclick="emSave()">Save template</button><button class="btn ghost" onclick="toast('Test sent','A test email was sent to you with sample data.','accent',I.mail)">Send test</button></div>
+      </div>
+      <div class="card" style="margin-top:18px"><div class="card-h"><h3>Live preview</h3><span class="ch-sub">with sample data</span></div>
+      <div class="card-b">
+        <div class="email-preview">
+          <div class="ep-head">${ringMark(22,'#ffffff')}<b style="letter-spacing:.1em;font-size:13px">AXXESSION</b></div>
+          <div class="ep-subj" id="emPreviewSubj"></div>
+          <div class="ep-body" id="emPreviewBody"></div>
+          <div class="ep-foot">Axxession SA/NV · Excelsiorlaan 55, 1930 Zaventem · One Identity. One Credential. Total Control.</div>
+        </div>
+      </div></div>
+    </div>
+  </div>`;
+  $('#emList').onclick=ev=>{
+    const en=ev.target.closest('[data-en]'); if(en){ev.stopPropagation();const i=+en.dataset.en;EMAILS[i].enabled=!EMAILS[i].enabled;logAudit('human',ME,EMAILS[i].enabled?'Enabled email template':'Paused email template',EMAILS[i].name,'—');renderEmails();return;}
+    const p=ev.target.closest('[data-pick]'); if(p){state.emailSel=+p.dataset.pick;renderEmails();}
+  };
+  const body=$('#emBody');
+  body.oninput=()=>{e.body=body.innerHTML;updateEmailPreview();};
+  $('#emSubject').oninput=()=>{e.subject=$('#emSubject').value;updateEmailPreview();};
+  cv.querySelectorAll('.em-tb').forEach(b=>{
+    b.addEventListener('mousedown',ev=>ev.preventDefault());
+    b.onclick=()=>{const cmd=b.dataset.cmd;body.focus();if(cmd==='createLink'){document.execCommand('createLink',false,'https://visit.axxession.com');}else{document.execCommand(cmd,false,null);}e.body=body.innerHTML;updateEmailPreview();};
+  });
+  cv.querySelectorAll('[data-var]').forEach(b=>{
+    b.addEventListener('mousedown',ev=>ev.preventDefault());
+    b.onclick=()=>{body.focus();document.execCommand('insertHTML',false,`<span class="vtok" contenteditable="false">{{${b.dataset.var}}}</span>&nbsp;`);e.body=body.innerHTML;updateEmailPreview();};
+  });
+  updateEmailPreview();
+}
+function updateEmailPreview(){
+  const e=EMAILS[state.emailSel];
+  let subj=e.subject||'', body=e.body||'';
+  EMAIL_VARS.forEach(v=>{
+    const re=new RegExp('\\{\\{'+v.replace('.','\\.')+'\\}\\}','g');
+    subj=subj.replace(re,EMAIL_SAMPLE[v]);
+    body=body.replace(re,'<span style="color:var(--accent);font-weight:600">'+EMAIL_SAMPLE[v]+'</span>');
+  });
+  // strip vtok wrappers in preview (their inner {{}} already replaced above)
+  const ps=$('#emPreviewSubj'), pb=$('#emPreviewBody');
+  if(ps)ps.textContent=subj;
+  if(pb)pb.innerHTML=body;
+}
+window.emSave=()=>{const e=EMAILS[state.emailSel];logAudit('human',ME,'Edited email template',e.name,'—');toast("Template saved",e.name+" updated.","green",I.check);};
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+function render(){
+  switch(state.view){
+    case 'lifecycle': renderLifecycle(); break;
+    case 'visitors': renderVisitors(); break;
+    case 'record': openRecord(state.dir.selectedId); break;
+    case 'invitations': renderInvitations(); break;
+    case 'onboarding': renderOnboarding(); break;
+    case 'screening': renderScreening(); break;
+    case 'reception': renderReception(); break;
+    case 'kiosk': renderKiosk(); break;
+    case 'badging': renderBadging(); break;
+    case 'zones': renderZones(); break;
+    case 'emails': renderEmails(); break;
+    case 'automation': renderAutomation(); break;
+    case 'audit': renderAudit(); break;
+  }
+}
+
+/* ---------- boot ---------- */
+buildNav();
+buildFav();
+render();
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeInvite(); });
+</script>
+</body>
+</html>

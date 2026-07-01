@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axxession · Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#42464D; --accent:#275788; --deep:#1D4268;
+    --blue-soft:#EEF3F8; --soft:#F4F5F6; --line:#E2E4E8;
+    --muted:#787C84; --white:#FFFFFF; --faint:#9AA0A8;
+    --gold:#CC9900; --green:#006600; --red:#AA0000; --magenta:#990066;
+    --gold-soft:rgba(204,153,0,.12); --green-soft:rgba(0,102,0,.10);
+    --red-soft:rgba(170,0,0,.09); --magenta-soft:rgba(153,0,102,.09);
+    --accent-soft:rgba(39,87,136,.10);
+    --shadow:0 1px 2px rgba(66,70,77,.05), 0 4px 18px rgba(66,70,77,.05);
+    --shadow-sm:0 1px 2px rgba(66,70,77,.06);
+    --radius:14px;
+    --font:"Montserrat",-apple-system,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--font);background:var(--soft);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.5;overflow:hidden}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#D4D8DE;border-radius:20px;border:2px solid var(--soft)}
+  ::-webkit-scrollbar-track{background:transparent}
+  .data{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+
+  /* shell */
+  .app{display:grid;grid-template-columns:240px 1fr;height:100vh;transition:grid-template-columns .22s ease}
+  .rail{background:var(--deep);color:rgba(255,255,255,.72);display:flex;flex-direction:column;padding:22px 16px;overflow-y:auto}
+  .brand{display:flex;align-items:center;gap:11px;padding:4px 8px 24px}
+  .brand .mark{width:34px;height:34px;flex:none;color:#fff}
+  .brand b{font-size:18px;letter-spacing:1.5px;font-weight:700;color:#fff;display:block}
+  .brand span{display:block;font-size:9.5px;color:rgba(255,255,255,.5);letter-spacing:.18em;text-transform:uppercase;margin-top:2px;font-weight:600}
+  .nav-group{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.42);padding:18px 10px 8px;font-weight:700}
+  .nav-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.72);font-size:13.5px;font-weight:500;transition:.16s background,.16s color}
+  .nav-item svg{width:18px;height:18px;flex:none;stroke-width:1.7}
+  .nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+  .nav-item.active{background:rgba(255,255,255,.13);color:#fff;font-weight:600}
+  .nav-item .count{margin-left:auto;font-size:11px;font-weight:600;color:rgba(255,255,255,.55)}
+  .nav-item .count.alert{color:#fff;background:var(--gold);border-radius:20px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+  .fav-star{margin-left:auto;width:18px;height:18px;flex:none;color:rgba(255,255,255,.32);opacity:0;transition:.13s;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .fav-star svg{width:100%;height:100%}
+  .nav-item:hover .fav-star{opacity:1}
+  .nav-item.faved .fav-star{opacity:1;color:var(--gold)}
+  .nav-item.faved .fav-star svg{fill:var(--gold)}
+  .fav-star:hover{color:#fff}
+  .nav-item.faved .fav-star:hover{color:var(--gold)}
+  .nav-item .count + .fav-star{margin-left:8px}
+  .rail-foot{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)}
+  .me{display:flex;align-items:center;gap:11px;padding:8px}
+  .me .av{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+  .me small{display:block;color:rgba(255,255,255,.5);font-size:11px}
+  .me b{font-size:13px;font-weight:600;color:#fff}
+
+  /* main */
+  .main{display:flex;flex-direction:column;min-width:0;height:100vh}
+  .topbar{height:64px;flex:none;display:flex;align-items:center;gap:16px;padding:0 28px;border-bottom:1px solid var(--line);background:var(--white)}
+  .search{flex:1;max-width:560px;display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:var(--muted);transition:.15s border-color}
+  .search:hover{border-color:#D4D8DE}
+  .search svg{width:16px;height:16px;flex:none}
+  .search input{background:none;border:none;outline:none;color:var(--ink);font-family:inherit;font-size:13.5px;width:100%}
+  .search input::placeholder{color:var(--muted)}
+  .search kbd{font-size:10.5px;font-weight:600;background:var(--white);border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--muted)}
+  .env{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--muted);background:var(--white);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+  .env .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .top-btn{width:40px;height:40px;border-radius:10px;background:var(--white);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative;transition:.15s}
+  .top-btn:hover{color:var(--ink);border-color:#D4D8DE}
+  .top-btn svg{width:18px;height:18px}
+  .top-btn .badge{position:absolute;top:-5px;right:-5px;background:var(--gold);color:#fff;font-size:9.5px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--white)}
+  .favbar{display:flex;align-items:center;gap:14px;padding:9px 28px;background:var(--white);border-bottom:1px solid var(--line);flex:none;min-height:46px}
+  .fav-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);flex:none;display:flex;align-items:center;gap:6px}
+  .fav-label svg{width:12px;height:12px}
+  .fav-chips{display:flex;gap:8px;flex-wrap:wrap}
+  .fav-chip{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:6px 8px 6px 12px;cursor:pointer;transition:.13s}
+  .fav-chip:hover{background:var(--blue-soft);border-color:#D6E2EE}
+  .fav-chip svg.ci{width:15px;height:15px;flex:none;color:var(--accent);stroke-width:1.8}
+  .fav-chip .x{width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--faint);transition:.12s}
+  .fav-chip .x:hover{background:var(--line);color:var(--ink)}
+  .fav-chip .x svg{width:11px;height:11px;stroke-width:2.4}
+  .fav-hint{font-size:12px;color:var(--faint);font-weight:500}
+
+  .viewport{flex:1;overflow-y:auto;padding:30px 34px 64px}
+  .view{display:none;animation:rise .35s ease both}
+  .view.active{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:26px;flex-wrap:wrap}
+  .page-head .eyebrow{margin-bottom:9px}
+  .page-head h1{font-size:28px;font-weight:800;letter-spacing:-.4px;line-height:1.1}
+  .page-head p{color:var(--muted);font-size:13.5px;margin-top:8px;max-width:640px}
+  .head-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+  .btn{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:10px 15px;border-radius:10px;background:var(--white);border:1px solid var(--line);color:var(--ink);box-shadow:var(--shadow-sm);transition:.15s}
+  .btn:hover{border-color:#D4D8DE;background:var(--soft)}
+  .btn svg{width:15px;height:15px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(39,87,136,.22)}
+  .btn.primary:hover{background:var(--deep);border-color:var(--deep)}
+  .btn.ghost{background:none;box-shadow:none}
+  .btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.danger:hover{background:#8a0000}
+  .btn.sm{padding:7px 11px;font-size:12px}
+
+  /* metrics */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+  .metric{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:18px 19px;position:relative;box-shadow:var(--shadow)}
+  .metric .ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+  .metric .ico svg{width:18px;height:18px;stroke-width:1.8}
+  .metric .v{font-size:29px;font-weight:800;line-height:1;letter-spacing:-.8px}
+  .metric .k{font-size:12px;color:var(--muted);margin-top:7px;font-weight:500}
+  .metric .delta{position:absolute;top:19px;right:19px;font-size:11px;font-weight:600}
+  .delta.good{color:var(--green)} .delta.warn{color:var(--gold)} .delta.info{color:var(--accent)} .delta.bad{color:var(--red)}
+  .i-blue{background:var(--accent-soft);color:var(--accent)}
+  .i-green{background:var(--green-soft);color:var(--green)}
+  .i-gold{background:var(--gold-soft);color:#9a7400}
+  .i-red{background:var(--red-soft);color:var(--red)}
+  .i-mag{background:var(--magenta-soft);color:var(--magenta)}
+  .i-deep{background:var(--deep);color:#fff}
+
+  /* panels & columns */
+  .cols{display:grid;grid-template-columns:1.12fr 1fr;gap:20px;align-items:start}
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel-h{display:flex;align-items:center;justify-content:space-between;padding:17px 19px;border-bottom:1px solid var(--line)}
+  .panel-h h3{font-size:15px;font-weight:700}
+  .panel-h .link{font-size:12px;color:var(--accent);font-weight:600;cursor:pointer}
+  .panel-h .pill{font-size:11px;font-weight:600;background:var(--gold-soft);color:#9a7400;padding:4px 10px;border-radius:20px}
+  .panel-b{padding:8px}
+
+  .section-label{margin:32px 2px 14px}
+  .section-label .eyebrow{margin-bottom:7px}
+  .section-label h2{font-size:19px;font-weight:800;letter-spacing:-.3px}
+
+  /* generic toolbar */
+  .toolbar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .toolbar .search{flex:1;min-width:240px;max-width:none}
+  .fsel{font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:9px;padding:9px 11px;cursor:pointer;box-shadow:var(--shadow-sm)}
+  .fsel:focus{outline:none;border-color:var(--accent)}
+  .count-line{font-size:12.5px;color:var(--muted);font-weight:500;margin:0 2px 14px}
+  .count-line b{color:var(--ink);font-weight:700}
+
+  /* generic list */
+  .list{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .lrow{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+  .lrow:last-child{border-bottom:none}
+  .lrow:hover{background:var(--soft)}
+  .lrow .lav{width:38px;height:38px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;letter-spacing:.02em}
+  .lrow .lb{min-width:0;flex:1}
+  .lrow .lt{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lrow .ld{font-size:11.5px;color:var(--faint);font-weight:500;margin-top:2px}
+  .lrow .lmeta{font-size:12.5px;color:var(--muted);font-weight:500;white-space:nowrap}
+  .lrow .lmeta b{color:var(--ink);font-weight:700}
+  .lrow .lcol{flex:none;text-align:right}
+  .lrow .chev{width:18px;height:18px;color:var(--faint);flex:none}
+
+  .av-blue{background:var(--accent-soft);color:var(--accent)}
+  .av-green{background:var(--green-soft);color:var(--green)}
+  .av-gold{background:var(--gold-soft);color:#9a7400}
+  .av-red{background:var(--red-soft);color:var(--red)}
+  .av-mag{background:var(--magenta-soft);color:var(--magenta)}
+  .av-deep{background:var(--deep);color:#fff}
+
+  /* status pills */
+  .st{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:.02em;white-space:nowrap}
+  .st .sdot{width:7px;height:7px;border-radius:50%}
+  .st-green{background:var(--green-soft);color:var(--green)} .st-green .sdot{background:var(--green)}
+  .st-gold{background:var(--gold-soft);color:#9a7400} .st-gold .sdot{background:var(--gold)}
+  .st-red{background:var(--red-soft);color:var(--red)} .st-red .sdot{background:var(--red)}
+  .st-blue{background:var(--accent-soft);color:var(--accent)} .st-blue .sdot{background:var(--accent)}
+  .st-grey{background:var(--soft);color:var(--muted)} .st-grey .sdot{background:var(--faint)}
+  .st-mag{background:var(--magenta-soft);color:var(--magenta)} .st-mag .sdot{background:var(--magenta)}
+
+  .tag{font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:6px;white-space:nowrap}
+  .tag-blue{background:var(--accent-soft);color:var(--accent)} .tag-green{background:var(--green-soft);color:var(--green)} .tag-gold{background:var(--gold-soft);color:#9a7400} .tag-red{background:var(--red-soft);color:var(--red)} .tag-grey{background:var(--soft);color:var(--muted)} .tag-mag{background:var(--magenta-soft);color:var(--magenta)}
+
+  /* cards grid */
+  .cards{display:grid;gap:16px}
+  .cards.c2{grid-template-columns:repeat(2,1fr)}
+  .cards.c3{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;transition:.15s}
+  .card.click{cursor:pointer}
+  .card.click:hover{border-color:#CDD2D9;transform:translateY(-2px);box-shadow:0 6px 22px rgba(66,70,77,.09)}
+  .card .ch{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .card .ch .cico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none}
+  .card .ch .cico svg{width:20px;height:20px;stroke-width:1.7}
+  .card .ch .ct{font-size:14.5px;font-weight:700}
+  .card .ch .cs{font-size:11.5px;color:var(--faint);font-weight:500;margin-top:1px}
+
+  /* key-value */
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;align-items:baseline}
+  .kv dt{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  .kv dd{font-size:13px;font-weight:600;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+
+  /* form fields */
+  .sf{margin-bottom:16px}
+  .sf > label{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+  .sf input[type=text],.sf input[type=email],.sf input[type=number],.sf select,.sf textarea{width:100%;font-family:inherit;font-size:13.5px;font-weight:500;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:9px;padding:10px 12px;outline:none;transition:.15s}
+  .sf textarea{resize:vertical;min-height:78px;line-height:1.5}
+  .sf input:focus,.sf select:focus,.sf textarea:focus{border-color:var(--accent)}
+  .sf .hint{font-size:11.5px;color:var(--faint);font-weight:500;margin-top:6px}
+  .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  .segwrap{display:flex;flex-wrap:wrap;gap:6px}
+  .segchip{font-size:11.5px;font-weight:600;padding:7px 11px;border-radius:8px;background:var(--soft);border:1px solid var(--line);color:var(--muted);transition:.13s}
+  .segchip:hover{color:var(--ink);border-color:#D4D8DE}
+  .segchip.active{background:var(--accent-soft);border-color:rgba(39,87,136,.32);color:var(--accent)}
+  .swrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid var(--line)}
+  .swrow.first{border-top:none}
+  .swrow .swl{font-size:12.5px;font-weight:600}
+  .swrow .swl small{display:block;font-size:11px;color:var(--faint);font-weight:500;margin-top:2px;max-width:420px}
+  .toggle{width:42px;height:24px;border-radius:20px;background:var(--accent);position:relative;flex:none;transition:.2s;cursor:pointer}
+  .toggle::after{content:"";position:absolute;top:3px;left:21px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .toggle.off{background:#CDD2D9}.toggle.off::after{left:3px}
+
+  /* split detail */
+  .split{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start}
+
+  /* empty */
+  .empty{padding:54px 16px;text-align:center;color:var(--faint);font-weight:500}
+  .empty svg{width:40px;height:40px;margin-bottom:14px;color:#C7CDD4}
+  .empty b{display:block;color:var(--muted);font-size:14px;font-weight:700;margin-bottom:6px}
+
+  /* toast */
+  .toast-wrap{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:10000;display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:none}
+  .toast{display:flex;align-items:center;gap:11px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:12px 16px;border-radius:11px;box-shadow:0 12px 34px rgba(66,70,77,.30);opacity:0;transform:translateY(12px);transition:.24s ease;max-width:480px}
+  .toast.on{opacity:1;transform:none}
+  .toast .ti{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none;background:rgba(255,255,255,.16)}
+  .toast .ti svg{width:14px;height:14px}
+
+  /* tooltip */
+  .tip-bubble{position:fixed;z-index:9999;background:var(--ink);color:#fff;font:600 12px/1.35 var(--font);padding:8px 11px;border-radius:8px;max-width:240px;box-shadow:0 8px 24px rgba(66,70,77,.22);opacity:0;transform:translateY(-3px);transition:opacity .12s ease,transform .12s ease;pointer-events:none}
+  .tip-bubble.on{opacity:1;transform:none}
+
+  /* collapse */
+  .app.nav-collapsed{grid-template-columns:72px 1fr}
+  .app.nav-collapsed .brand b,.app.nav-collapsed .brand span,.app.nav-collapsed .nav-item span,
+  .app.nav-collapsed .nav-group,.app.nav-collapsed .me small,.app.nav-collapsed .me b,
+  .app.nav-collapsed .nav-item .count,.app.nav-collapsed .fav-star{display:none}
+  .app.nav-collapsed .nav-item{justify-content:center}
+  .app.nav-collapsed .brand{justify-content:center;padding-left:0;padding-right:0}
+  .app.nav-collapsed .me{justify-content:center}
+
+  @media(max-width:1180px){
+    .metrics{grid-template-columns:repeat(2,1fr)}
+    .cols,.split{grid-template-columns:1fr}
+    .cards.c3{grid-template-columns:repeat(2,1fr)}
+    .sgrid{grid-template-columns:1fr}
+  }
+  @media(max-width:920px){
+    .app{grid-template-columns:68px 1fr}
+    .brand b,.brand span,.nav-item span,.nav-group,.me small,.me b,.nav-item .count,.fav-star{display:none}
+    .nav-item{justify-content:center}
+    .cards.c2,.cards.c3{grid-template-columns:1fr}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Settings specifics ===== */
+
+/* sticky save bar */
+.savebar{position:sticky;bottom:0;margin:24px -34px -64px;padding:16px 34px;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;z-index:5}
+.savebar .sb-note{font-size:12.5px;color:var(--muted)}
+.savebar > div{display:flex;gap:10px}
+
+/* logo upload */
+.logo-drop{display:flex;align-items:center;gap:16px;padding:18px;border:1.5px dashed var(--line);border-radius:12px;cursor:pointer;transition:.15s;color:var(--accent)}
+.logo-drop:hover{border-color:var(--accent);background:var(--blue-soft)}
+.logo-drop svg{width:42px;height:42px;flex:none}
+.logo-drop b{display:block;font-size:13px;color:var(--ink);font-weight:600}
+.logo-drop small{font-size:11.5px;color:var(--muted)}
+
+/* accent swatch */
+.swatch-row{display:flex;align-items:center;gap:13px}
+.swatch{width:46px;height:46px;border-radius:12px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+
+/* brand preview mini */
+.brand-preview{display:flex;height:150px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.bp-rail{width:64px;background:var(--deep);display:flex;flex-direction:column;align-items:center;padding-top:16px;gap:14px}
+.bp-mark{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.5);position:relative}
+.bp-mark::after{content:"";position:absolute;inset:5px;border-radius:50%;border:2px solid rgba(255,255,255,.8)}
+.bp-lines{display:flex;flex-direction:column;gap:9px;width:38px}
+.bp-lines i{height:6px;border-radius:3px;background:rgba(255,255,255,.22)}
+.bp-body{flex:1;background:var(--soft);display:flex;align-items:center;justify-content:center}
+.bp-btn{background:var(--accent);color:#fff;font-size:12px;font-weight:600;padding:9px 22px;border-radius:8px}
+
+/* integration group labels */
+.int-group-label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:13px}
+
+/* integration card */
+.int-card{display:flex;flex-direction:column}
+.int-top{display:flex;align-items:center;gap:12px;margin-bottom:11px}
+.int-logo{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;font-size:15px;color:#fff;letter-spacing:-.02em}
+.int-card h4{font-size:14px;font-weight:650;color:var(--ink);margin:0}
+.int-card .int-cat{font-size:11px;color:var(--faint);font-weight:500}
+.int-desc{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:14px;flex:1}
+.int-foot{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--line)}
+
+/* notification routing rows */
+.nrow{display:grid;grid-template-columns:1fr auto auto auto;gap:14px;align-items:center;padding:13px 4px;border-top:1px solid var(--line)}
+.nrow.nhead{border-top:0;padding-bottom:8px}
+.nrow.nhead span{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);text-align:center;width:48px}
+.nrow .nlbl{font-size:13px;font-weight:600;color:var(--ink)}
+.nrow .nlbl small{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:1px}
+.nrow .ncell{width:48px;display:flex;justify-content:center}
+.ncheck{width:24px;height:24px;border-radius:7px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.13s;color:transparent}
+.ncheck svg{width:14px;height:14px}
+.ncheck.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ncheck:hover{border-color:var(--accent)}
+
+/* ===== agent drawer ===== */
+.ov{position:fixed;inset:0;background:rgba(11,27,44,.42);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:.2s;z-index:60}
+.ov.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:720px;max-width:96vw;background:var(--soft);box-shadow:-24px 0 70px rgba(0,0,0,.2);transform:translateX(102%);transition:transform .26s cubic-bezier(.4,0,.1,1);z-index:61;display:flex;flex-direction:column}
+.drawer.show{transform:none}
+.drawer-h{display:flex;align-items:flex-start;gap:14px;padding:20px 26px;background:var(--white);border-bottom:1px solid var(--line);flex:none}
+.drawer-h .dlogo{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;flex:none}
+.drawer-h .dhx{flex:1;min-width:0}
+.drawer-h h3{font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px}
+.drawer-h .dsub{font-size:12px;color:var(--muted);font-weight:500;margin-top:3px}
+.drawer-h .x{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);flex:none}
+.drawer-h .x:hover{background:var(--soft)}
+.drawer-h .x svg{width:16px;height:16px}
+.drawer-body{flex:1;overflow-y:auto;padding:20px 26px 32px}
+.drawer-body .panel{margin-bottom:18px}
+.drawer-body .panel-b{padding:16px 18px}
+.warn-strip{display:flex;gap:11px;align-items:flex-start;padding:13px 15px;background:var(--gold-soft);border:1px solid rgba(204,153,0,.28);border-radius:11px;font-size:12.5px;color:#7d6200;line-height:1.5;margin-bottom:18px}
+.warn-strip svg{width:17px;height:17px;flex:none;color:var(--gold);margin-top:1px}
+.sub-note{font-size:11.5px;color:var(--muted);font-weight:500;margin:-2px 0 12px}
+.sub-note b{color:var(--accent);font-weight:700}
+
+/* compact data table */
+.dtbl{width:100%;border-collapse:collapse}
+.dtbl th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);text-align:left;padding:0 10px 9px;white-space:nowrap}
+.dtbl td{font-size:12.5px;padding:9px 10px;border-top:1px solid var(--line);color:var(--ink);vertical-align:middle}
+.dtbl tr:first-child td{border-top:1px solid var(--line)}
+.dtbl td.r{text-align:right;color:var(--muted)}
+.dtbl .mini-in{width:100%;font-family:inherit;font-size:12.5px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:7px;padding:7px 9px;outline:none}
+.dtbl .mini-in:focus{border-color:var(--accent)}
+.dtbl .mini-in.locked{background:var(--soft);color:var(--muted)}
+.dtbl .xrow{width:30px;height:30px;border-radius:8px;border:none;background:var(--red-soft);color:var(--red);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dtbl .xrow svg{width:14px;height:14px}
+.subj-av{width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;margin-right:9px;vertical-align:middle}
+.sw{width:42px;height:24px;border-radius:13px;background:var(--line);position:relative;cursor:pointer;transition:.16s;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.16s}
+.sw.on{background:var(--accent)} .sw.on::after{left:20px}
+.agent-row-st{display:flex;align-items:center;gap:8px}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="16.5" stroke-width="1.4"/><circle cx="20" cy="20" r="11.5" stroke-width="2"/><circle cx="20" cy="20" r="6.5" stroke-width="2.4"/><circle cx="20" cy="20" r="2" fill="currentColor" stroke="none"/></svg>
+      <div><b>AXXESSION</b><span>Settings</span></div>
+    </div>
+    <nav>
+      <div class="nav-group">Workspace</div>
+      <button class="nav-item active" data-view="general" data-tip="Tenant name, region and locale" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H1a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 2.6 7a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 7 2.6h.1A1.6 1.6 0 0 0 8 1.1V1a2 2 0 1 1 4 0v.1A1.6 1.6 0 0 0 17 2.6a1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V7a1.6 1.6 0 0 0 1.1 1.5h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.1 1z"/></svg><span>General</span></button>
+      <button class="nav-item" data-view="branding" data-tip="Logo, colours and the sign-in screen" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 2a10 10 0 0 0 0 20 2.5 2.5 0 0 0 2-4 2.5 2.5 0 0 1 2-4h2a4 4 0 0 0 4-4 10 10 0 0 0-10-8z"/></svg><span>Branding</span></button>
+
+      <div class="nav-group">Platform</div>
+      <button class="nav-item" data-view="integrations" data-tip="Connect access hardware, HR and identity systems" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span>Integrations</span><span class="count">6</span></button>
+      <button class="nav-item" data-view="security" data-tip="Authentication, sessions and data residency" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Security</span></button>
+      <button class="nav-item" data-view="notifications" data-tip="Who gets alerted, and how" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Notifications</span></button>
+      <button class="nav-item" data-view="data" data-tip="Retention, export and audit log" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg><span>Data &amp; retention</span></button>
+    </nav>
+    <div class="rail-foot">
+      <div class="me" data-tip="Signed in as Platform Administrator" data-tip-pos="right"><div class="av">LD</div><div><b>L. De Witte</b><small>Platform Administrator</small></div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="top-btn" id="nav-toggle" data-tip="Hide menu" data-tip-pos="bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <label class="search" data-tip="Search every setting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input readonly placeholder="Search every setting…"><kbd>⌘K</kbd></label>
+      <div class="env" data-tip="Production environment · EU-West region" data-tip-pos="bottom"><span class="dot"></span> Production · EU-West</div>
+      <button class="top-btn" data-tip="Tenant health: all systems nominal" data-tip-pos="bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></button>
+    </header>
+    <div class="favbar"><span class="fav-label"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .6l3.7 7.4 8.2 1.2-5.9 5.8 1.4 8.2L12 18.9l-7.3 3.9 1.4-8.2L.1 9.2l8.2-1.2z"/></svg>Favourites</span><div class="fav-chips" id="fav-chips"></div><span class="fav-hint" id="fav-hint">Tap the ☆ on any menu item to pin it here</span></div>
+
+    <div class="viewport">
+
+      <!-- GENERAL -->
+      <section id="view-general" class="view active">
+        <div class="page-head"><div><div class="eyebrow">General</div><h1>Workspace settings</h1><p>The fundamentals of your Axxession tenant — what it's called, where its data lives, and the defaults every module inherits.</p></div></div>
+        <div class="split">
+          <div>
+            <div class="panel" style="margin-bottom:20px"><div class="panel-h"><h3>Organisation</h3></div><div class="panel-b">
+              <div class="sf"><label>Tenant name</label><input type="text" value="Northwind Group"></div>
+              <div class="sgrid">
+                <div class="sf"><label>Tenant ID</label><input type="text" class="data" value="nw-prod-eu-1488" readonly></div>
+                <div class="sf"><label>Primary contact</label><input type="text" value="L. De Witte"></div>
+              </div>
+              <div class="sf"><label>Support email</label><input type="email" value="security@northwind.example"></div>
+            </div></div>
+            <div class="panel"><div class="panel-h"><h3>Locale &amp; time</h3></div><div class="panel-b">
+              <div class="sgrid">
+                <div class="sf"><label>Default language</label><select><option>English (UK)</option><option>Nederlands</option><option>Français</option><option>Deutsch</option></select></div>
+                <div class="sf"><label>Time zone</label><select><option>Europe/Brussels (CET)</option><option>Europe/Amsterdam</option><option>Europe/London</option></select></div>
+                <div class="sf"><label>Date format</label><select><option>31 Dec 2026</option><option>2026-12-31</option><option>12/31/2026</option></select></div>
+                <div class="sf"><label>First day of week</label><select><option>Monday</option><option>Sunday</option></select></div>
+              </div>
+            </div></div>
+          </div>
+          <div>
+            <div class="panel"><div class="panel-h"><h3>Region &amp; environment</h3></div><div class="panel-b">
+              <dl class="kv">
+                <dt>Data region</dt><dd>EU-West · Belgium</dd>
+                <dt>Environment</dt><dd>Production</dd>
+                <dt>Plan</dt><dd>Enterprise</dd>
+                <dt>Sites</dt><dd>9</dd>
+                <dt>Operators</dt><dd>18</dd>
+                <dt>Identities</dt><dd>2,140</dd>
+              </dl>
+              <div style="margin-top:16px;padding:13px 14px;background:var(--blue-soft);border-radius:11px;font-size:12px;color:var(--accent);line-height:1.5"><b>Data residency is locked.</b> Moving regions requires a migration — contact your account team.</div>
+            </div></div>
+          </div>
+        </div>
+        <div class="savebar"><span class="sb-note">Changes apply to every module instantly.</span><div><button class="btn ghost">Discard</button><button class="btn primary save-btn">Save changes</button></div></div>
+      </section>
+
+      <!-- BRANDING -->
+      <section id="view-branding" class="view">
+        <div class="page-head"><div><div class="eyebrow">Branding</div><h1>How Axxession looks to your people</h1><p>Your logo and sign-in message appear on the operator console and on visitor kiosks. The accent colour is part of the Axxession identity and stays fixed.</p></div></div>
+        <div class="split">
+          <div>
+            <div class="panel" style="margin-bottom:20px"><div class="panel-h"><h3>Logo &amp; mark</h3></div><div class="panel-b">
+              <div class="logo-drop"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="16.5" stroke-width="1.4"/><circle cx="20" cy="20" r="11.5" stroke-width="2"/><circle cx="20" cy="20" r="6.5" stroke-width="2.4"/><circle cx="20" cy="20" r="2" fill="currentColor" stroke="none"/></svg><div><b>Drop a logo or click to upload</b><small>SVG or PNG · transparent background · min 240×240</small></div></div>
+              <div class="sf" style="margin-top:16px"><label>Wordmark text</label><input type="text" value="Northwind Security"></div>
+            </div></div>
+            <div class="panel"><div class="panel-h"><h3>Sign-in screen</h3></div><div class="panel-b">
+              <div class="sf"><label>Welcome message</label><textarea>Welcome to the Northwind access console. Unauthorised use is monitored and logged.</textarea></div>
+              <div class="swrow first"><div class="swl">Show estate map on sign-in<small>A subtle map of your sites behind the login card</small></div><div class="toggle"></div></div>
+            </div></div>
+          </div>
+          <div>
+            <div class="panel" style="margin-bottom:20px"><div class="panel-h"><h3>Accent colour</h3></div><div class="panel-b">
+              <div class="swatch-row"><span class="swatch" style="background:var(--accent)"></span><div><b style="font-size:13px;color:var(--ink)">Axxession Blue</b><div class="data" style="font-size:12px;color:var(--muted)">#275788 · locked</div></div><span class="st st-grey" style="margin-left:auto"><span class="sdot"></span>Brand-locked</span></div>
+              <div style="margin-top:14px;font-size:12px;color:var(--muted);line-height:1.5">The accent ties the product to the Axxession brand across every customer. You can theme your logo and copy, but not the core colour.</div>
+            </div></div>
+            <div class="panel"><div class="panel-h"><h3>Preview</h3></div><div class="panel-b">
+              <div class="brand-preview"><div class="bp-rail"><span class="bp-mark"></span><span class="bp-lines"><i></i><i></i></span></div><div class="bp-body"><span class="bp-btn">Sign in</span></div></div>
+            </div></div>
+          </div>
+        </div>
+        <div class="savebar"><span class="sb-note">Updates appear on the next sign-in.</span><div><button class="btn ghost">Discard</button><button class="btn primary save-btn">Save branding</button></div></div>
+      </section>
+
+      <!-- INTEGRATIONS -->
+      <section id="view-integrations" class="view">
+        <div class="page-head"><div><div class="eyebrow">Integrations</div><h1>Connect the systems around your access control</h1><p>Axxession sits at the centre — physical hardware on one side, your people systems on the other. Connect a source and identities, doors and events flow automatically.</p></div>
+          <div class="head-actions"><button class="btn" id="int-keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.5 12.5 8-8M16 5l3 3M14 7l3 3"/></svg>API keys</button></div></div>
+        <div class="panel" style="margin-bottom:26px"><div class="panel-h"><h3>Access control agents</h3><button class="btn ghost sm" id="agent-add">+ Add agent</button></div><div class="panel-b" style="padding:6px 0"><div class="list" id="agent-list" style="border:0;box-shadow:none"></div></div></div>
+        <div class="int-group-label">Connector catalogue · access hardware (PACS)</div>
+        <div class="cards c3" id="int-pacs"></div>
+        <div class="int-group-label" style="margin-top:26px">People &amp; identity</div>
+        <div class="cards c3" id="int-people"></div>
+        <div class="panel" style="margin-top:26px"><div class="panel-h"><h3>Webhooks</h3><button class="btn ghost sm" id="wh-add">+ Add endpoint</button></div><div class="panel-b" style="padding:6px 0"><div class="list" id="wh-list" style="border:0;box-shadow:none"></div></div></div>
+      </section>
+
+      <!-- SECURITY -->
+      <section id="view-security" class="view">
+        <div class="page-head"><div><div class="eyebrow">Security</div><h1>Platform security policy</h1><p>How operators prove who they are and how long they stay signed in. These rules apply to everyone — including you.</p></div></div>
+        <div class="panel" style="margin-bottom:20px"><div class="panel-h"><h3>Authentication</h3></div><div class="panel-b">
+          <div class="swrow first"><div class="swl">Require multi-factor authentication<small>Every operator must enrol a second factor before they can sign in</small></div><div class="toggle"></div></div>
+          <div class="swrow"><div class="swl">Enforce single sign-on<small>Authenticate through Microsoft Entra ID; Axxession passwords are disabled</small></div><div class="toggle"></div></div>
+          <div class="swrow"><div class="swl">Step-up for privileged actions<small>Re-confirm identity before role changes, key rotation or bulk revoke</small></div><div class="toggle"></div></div>
+          <div class="swrow"><div class="swl">Allow personal access tokens<small>Let operators mint scoped API tokens for scripting</small></div><div class="toggle off"></div></div>
+        </div></div>
+        <div class="split">
+          <div class="panel"><div class="panel-h"><h3>Sessions</h3></div><div class="panel-b">
+            <div class="sf"><label>Idle timeout</label><div class="segwrap" data-seg><button class="segchip">15 min</button><button class="segchip active">30 min</button><button class="segchip">1 hour</button><button class="segchip">4 hours</button></div></div>
+            <div class="sf" style="margin-top:14px"><label>Maximum session length</label><div class="segwrap" data-seg><button class="segchip">8 hours</button><button class="segchip active">12 hours</button><button class="segchip">24 hours</button></div></div>
+          </div></div>
+          <div class="panel"><div class="panel-h"><h3>Network</h3></div><div class="panel-b">
+            <div class="swrow first"><div class="swl">IP allow-list<small>Restrict the console to known networks</small></div><div class="toggle off"></div></div>
+            <div class="swrow"><div class="swl">Block sign-in from new countries<small>Challenge logins from unfamiliar regions</small></div><div class="toggle"></div></div>
+          </div></div>
+        </div>
+        <div class="savebar"><span class="sb-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:15px;height:15px;vertical-align:-3px;color:var(--gold)"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg> Tightening these can sign people out.</span><div><button class="btn ghost">Discard</button><button class="btn primary save-btn">Save policy</button></div></div>
+      </section>
+
+      <!-- NOTIFICATIONS -->
+      <section id="view-notifications" class="view">
+        <div class="page-head"><div><div class="eyebrow">Notifications</div><h1>Who hears about what</h1><p>Route the events that matter to the right people, on the right channel. Keep the noise down so the signals land.</p></div></div>
+        <div class="panel"><div class="panel-h"><h3>Event routing</h3><span class="pill">Email · SMS · In-app</span></div><div class="panel-b" style="padding:6px 0"><div id="notif-list"></div></div></div>
+        <div class="savebar"><span class="sb-note">Operators can still tune their own preferences.</span><div><button class="btn ghost">Discard</button><button class="btn primary save-btn">Save routing</button></div></div>
+      </section>
+
+      <!-- DATA -->
+      <section id="view-data" class="view">
+        <div class="page-head"><div><div class="eyebrow">Data &amp; retention</div><h1>How long you keep what, and where it goes</h1><p>Access events and visitor records are personal data. Set retention to match your obligations — Axxession deletes automatically when the clock runs out.</p></div></div>
+        <div class="split">
+          <div class="panel"><div class="panel-h"><h3>Retention periods</h3></div><div class="panel-b">
+            <div class="sf"><label>Access events</label><div class="segwrap" data-seg><button class="segchip">90 days</button><button class="segchip active">1 year</button><button class="segchip">2 years</button><button class="segchip">7 years</button></div></div>
+            <div class="sf" style="margin-top:14px"><label>Visitor records</label><div class="segwrap" data-seg><button class="segchip">30 days</button><button class="segchip active">90 days</button><button class="segchip">1 year</button></div></div>
+            <div class="sf" style="margin-top:14px"><label>Audit log</label><div class="segwrap" data-seg><button class="segchip">1 year</button><button class="segchip active">3 years</button><button class="segchip">7 years</button></div></div>
+          </div></div>
+          <div>
+            <div class="panel" style="margin-bottom:20px"><div class="panel-h"><h3>Export &amp; portability</h3></div><div class="panel-b">
+              <div class="swrow first"><div class="swl">Scheduled estate export<small>Weekly CSV snapshot to your secure bucket</small></div><div class="toggle"></div></div>
+              <button class="btn" style="margin-top:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Export everything now</button>
+            </div></div>
+            <div class="panel"><div class="panel-h"><h3>Danger zone</h3></div><div class="panel-b">
+              <div class="swrow first"><div class="swl">Purge expired data now<small>Run retention deletion ahead of schedule</small></div><button class="btn danger sm">Run purge</button></div>
+            </div></div>
+          </div>
+        </div>
+        <div class="savebar"><span class="sb-note">Retention changes are logged to the audit trail.</span><div><button class="btn ghost">Discard</button><button class="btn primary save-btn">Save retention</button></div></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ov"></div>
+<aside class="drawer" id="agent-drawer">
+  <div class="drawer-h">
+    <span class="dlogo" id="ad-logo">Ln</span>
+    <div class="dhx"><h3 id="ad-name">Lenel <span class="st st-green" id="ad-status"><span class="sdot"></span>Operational</span></h3><div class="dsub" id="ad-sub">Access control agent · connects Axxession to the on-site PAC system</div></div>
+    <button class="x" id="ad-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="drawer-body" id="ad-body"></div>
+</aside>
+
+<script>
+window.AXX_FAVS=['integrations', 'security'];
+  /* ---- generic view switching (auto-derived from DOM) ---- */
+  const navItems=[...document.querySelectorAll('.nav-item[data-view]')];
+  const viewSections=[...document.querySelectorAll('.view')];
+  const views=viewSections.map(s=>s.id.replace('view-',''));
+  function show(view){
+    if(!views.includes(view))view=views[0];
+    viewSections.forEach(s=>s.classList.toggle('active',s.id==='view-'+view));
+    navItems.forEach(n=>n.classList.toggle('active',n.dataset.view===view));
+    const vp=document.querySelector('.viewport'); if(vp)vp.scrollTop=0;
+    try{parent.postMessage({type:'axx-subview',view:view},'*');}catch(e){}
+  }
+  navItems.forEach(n=>n.addEventListener('click',()=>show(n.dataset.view)));
+
+  /* ---- collapsible menu ---- */
+  (function(){
+    const t=document.getElementById('nav-toggle'); const app=document.querySelector('.app');
+    if(!t||!app)return;
+    t.addEventListener('click',()=>{const c=app.classList.toggle('nav-collapsed');t.setAttribute('data-tip',c?'Show menu':'Hide menu');});
+  })();
+
+  /* ---- favourites ---- */
+  (function(){
+    const bar=document.getElementById('fav-chips'), hint=document.getElementById('fav-hint');
+    if(!bar)return;
+    const items=[...document.querySelectorAll('.nav-item[data-view]')];
+    const starPath='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9 6.7 19.2l1-5.8L3.5 9.2l5.9-.9L12 3z"/></svg>';
+    function rebuild(){
+      const faved=items.filter(n=>n.classList.contains('faved'));
+      if(hint)hint.style.display=faved.length?'none':'';
+      bar.innerHTML='';
+      faved.forEach(n=>{
+        const view=n.dataset.view;
+        const labelEl=n.querySelector('span:not(.count):not(.fav-star)');
+        const label=labelEl?labelEl.textContent:'View';
+        const icon=n.querySelector('svg').cloneNode(true); icon.setAttribute('class','ci');
+        const chip=document.createElement('button'); chip.className='fav-chip';
+        chip.appendChild(icon);
+        const lab=document.createElement('span'); lab.textContent=label; chip.appendChild(lab);
+        const x=document.createElement('span'); x.className='x'; x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        chip.appendChild(x);
+        chip.addEventListener('click',e=>{ if(e.target.closest('.x')){n.classList.remove('faved');rebuild();return;} if(view)show(view); });
+        bar.appendChild(chip);
+      });
+    }
+    items.forEach(n=>{
+      const star=document.createElement('span'); star.className='fav-star'; star.innerHTML=starPath;
+      star.addEventListener('click',e=>{e.stopPropagation();n.classList.toggle('faved');rebuild();});
+      n.appendChild(star);
+    });
+    (window.AXX_FAVS||[]).forEach(v=>{const it=items.find(n=>n.dataset.view===v);if(it)it.classList.add('faved');});
+    rebuild();
+  })();
+
+  /* ---- toast ---- */
+  let _toastWrap;
+  function toast(msg){
+    if(!_toastWrap){_toastWrap=document.createElement('div');_toastWrap.className='toast-wrap';document.body.appendChild(_toastWrap);}
+    const t=document.createElement('div');t.className='toast';
+    t.innerHTML='<span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l4 4L19 6"/></svg></span><span>'+msg+'</span>';
+    _toastWrap.appendChild(t);requestAnimationFrame(()=>t.classList.add('on'));
+    setTimeout(()=>{t.classList.remove('on');setTimeout(()=>t.remove(),260);},3600);
+  }
+  window.toast=toast;
+
+  /* ---- tooltips ---- */
+  (function(){
+    let tip=null;
+    function place(t){
+      const txt=t.getAttribute('data-tip'); if(!txt)return;
+      tip=document.createElement('div'); tip.className='tip-bubble'; tip.textContent=txt;
+      document.body.appendChild(tip);
+      const r=t.getBoundingClientRect(), tb=tip.getBoundingClientRect();
+      const pos=t.getAttribute('data-tip-pos')||'bottom';
+      let x,y;
+      if(pos==='right'){x=r.right+10;y=r.top+r.height/2-tb.height/2;}
+      else{x=r.left+r.width/2-tb.width/2;y=r.bottom+9;}
+      x=Math.max(8,Math.min(x,window.innerWidth-tb.width-8));
+      y=Math.max(8,Math.min(y,window.innerHeight-tb.height-8));
+      tip.style.left=x+'px'; tip.style.top=y+'px';
+      requestAnimationFrame(()=>tip&&tip.classList.add('on'));
+    }
+    function clear(){ if(tip){tip.remove();tip=null;} }
+    function bind(el){ el.addEventListener('mouseenter',()=>{clear();place(el);}); el.addEventListener('mouseleave',clear); el.addEventListener('click',clear); }
+    function bindAll(){document.querySelectorAll('[data-tip]').forEach(el=>{if(!el._tb){el._tb=1;bind(el);}});}
+    bindAll(); window._axxBindTips=bindAll;
+    window.addEventListener('scroll',clear,true);
+  })();
+
+  /* ---- generic toggles & segchips ---- */
+  document.querySelectorAll('.toggle').forEach(t=>t.addEventListener('click',()=>t.classList.toggle('off')));
+  document.querySelectorAll('[data-seg]').forEach(group=>{
+    group.querySelectorAll('.segchip').forEach(b=>b.addEventListener('click',()=>{
+      group.querySelectorAll('.segchip').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+    }));
+  });
+
+  /* ---- accept sub-view nav from shell launcher ---- */
+  window.addEventListener('message',e=>{ if(e.data&&e.data.type==='axx-goto-subview'&&e.data.view)show(e.data.view); });
+
+/* ============ SETTINGS ============ */
+
+/* ---- Integrations ---- */
+const PACS=[
+  {name:'Origo',cat:'Cloud access platform',logo:'HID',color:'#0067B1',connected:true,note:'mobile IDs · synced 4 min ago',desc:'HID Origo cloud platform for mobile credentials and access. Identities, doors and access zones sync from the cloud in real time.'},
+  {name:'Suprema BioStar',cat:'Biometric readers',logo:'SU',color:'#1A1A2E',connected:true,note:'58 devices · synced 11 min ago',desc:'Fingerprint and face readers for high-security zones. Templates stay on-device, never in Axxession.'},
+  {name:'dormakaba',cat:'Wireless locks',logo:'dk',color:'#E2001A',connected:true,note:'126 locks',desc:'Battery wireless escutcheons for meeting rooms and interior doors where cabling isn\u2019t practical.'},
+  {name:'Axis Communications',cat:'Door stations & video',logo:'AX',color:'#FFCC00',dark:true,connected:false,desc:'Network door stations and intercom. Pair video verification with each access event at entry points.'},
+  {name:'Honeywell Pro-Watch',cat:'Legacy PACS',logo:'HW',color:'#E1251B',connected:false,desc:'Bridge an existing Pro-Watch deployment during migration — run both systems in parallel, cut over per site.'},
+  {name:'Lenel OnGuard',cat:'Legacy PACS',logo:'Ln',color:'#005DAA',connected:false,desc:'Import cardholders and access levels from OnGuard to seed Axxession without re-enrolling everyone.'}
+];
+const PEOPLE_INT=[
+  {name:'Microsoft Entra ID',cat:'Identity provider · SSO',logo:'EN',color:'#0078D4',connected:true,note:'SAML · SCIM provisioning on',desc:'Single sign-on and automatic operator provisioning. Joiners and leavers flow straight from your directory.'},
+  {name:'Workday',cat:'HR information system',logo:'Wd',color:'#F38B00',connected:true,note:'2,140 identities · nightly sync',desc:'The source of truth for employees. New hires become identities automatically; terminations revoke access same-day.'},
+  {name:'SAP SuccessFactors',cat:'HR information system',logo:'SF',color:'#0FAAFF',connected:false,desc:'Alternative HRIS connector. Map org units to access zones so role changes adjust permissions on their own.'},
+  {name:'BambooHR',cat:'HR information system',logo:'bH',color:'#73C41D',connected:false,desc:'Lightweight HRIS sync for smaller sites. Pull starters, leavers and department moves on a schedule.'},
+  {name:'ServiceNow',cat:'Ticketing & ITSM',logo:'SN',color:'#62D84E',dark:true,connected:false,desc:'Raise a ticket automatically when a door goes offline or a credential needs manual review.'},
+  {name:'Slack',cat:'Alerts',logo:'Sl',color:'#4A154B',connected:true,note:'#physical-security',desc:'Push high-priority security alerts to a channel — forced doors, lapsed contractor compliance, after-hours access.'}
+];
+function intCard(it){
+  return '<div class="card int-card"><div class="int-top"><span class="int-logo" style="background:'+it.color+';color:'+(it.dark?'#1A1A2E':'#fff')+'">'+it.logo+'</span>'+
+    '<div><h4>'+it.name+'</h4><div class="int-cat">'+it.cat+'</div></div></div>'+
+    '<div class="int-desc">'+it.desc+'</div>'+
+    '<div class="int-foot">'+(it.connected?
+      '<span class="st st-green"><span class="sdot"></span>Connected</span><span style="font-size:11px;color:var(--muted)">'+(it.note||'')+'</span>':
+      '<span class="st st-grey"><span class="sdot"></span>Available</span><button class="btn ghost sm int-connect">Connect</button>')+'</div></div>';
+}
+(function(){
+  document.getElementById('int-pacs').innerHTML=PACS.map(intCard).join('');
+  document.getElementById('int-people').innerHTML=PEOPLE_INT.map(intCard).join('');
+  document.querySelectorAll('.int-connect').forEach(b=>b.addEventListener('click',function(){toast('Connection wizard would open');}));
+  document.getElementById('int-keys').addEventListener('click',()=>toast('API key manager would open'));
+
+  const WH=[
+    {url:'https://hooks.northwind.example/access',events:'access.granted, access.denied',status:'Healthy',ok:true},
+    {url:'https://siem.northwind.example/ingest',events:'door.forced, door.offline',status:'Healthy',ok:true},
+    {url:'https://legacy.northwind.example/v1/hook',events:'identity.created',status:'Failing · 3 retries',ok:false}
+  ];
+  document.getElementById('wh-list').innerHTML=WH.map(w=>
+    '<div class="lrow"><div class="lav '+(w.ok?'av-green':'av-red')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" style="width:18px;height:18px"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></div>'+
+    '<div class="lb"><div class="lt data">'+w.url+'</div><div class="ld">'+w.events+'</div></div>'+
+    '<div class="lcol" style="min-width:150px;text-align:right"><span class="st '+(w.ok?'st-green':'st-red')+'"><span class="sdot"></span>'+w.status+'</span></div>'+
+    '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>').join('');
+  document.getElementById('wh-add').addEventListener('click',()=>toast('Add a webhook endpoint'));
+})();
+
+/* ---- Access control agents ---- */
+(function(){
+  const tri='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>';
+  const trash='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6"/></svg>';
+
+  const AGENTS=[
+    {id:'hid', name:'Origo', logo:'HID', color:'#0067B1', system:'HID Origo · cloud access platform',
+     status:'Operational', stClass:'st-green', last:'synced 4 min ago', offline:false, locked:false,
+     cfg:{api:'https://aero.northwind.example', user:'svc-axxession', dir:'0', app:'AXX_PROD', ssl:true},
+     badges:[['Staff','1','5,999'],['Contractor','6,000','7,499']],
+     assigns:[['Staff','Building access','Brussels HQ'],['Contractor','Restricted zones','Antwerp Hub']],
+     maps:[['M. Vermeulen','4821'],['R. Bauwens','4822']],
+     history:[['Operational','st-green','Agent connected','Jun 30, 2026, 10:42:11 AM'],
+              ['Operational','st-green','Heartbeat OK','Jun 30, 2026, 10:12:11 AM'],
+              ['Config Error','st-gold','Mobile credential sync delayed','Jun 29, 2026, 6:03:50 PM'],
+              ['Operational','st-green','Agent connected','Jun 29, 2026, 8:00:02 AM']]},
+
+    {id:'lenel', name:'Lenel', logo:'Ln', color:'#005DAA', system:'Lenel OnGuard · OpenAccess API',
+     status:'Disconnected', stClass:'st-red', last:'last seen 9:53 AM', offline:true, locked:false,
+     warn:"Agent disconnected — Axxession can't reach the PAC system. Cardholder and event sync are paused until it reconnects.",
+     cfg:{api:'http://localhost:8090', user:'SmartAccess', dir:'-1', app:'OPEN_ACCESS_NON_PRODUCTION', ssl:true},
+     badges:[['Staff','1','5,999'],['Visitor','6,000','7,000'],['Contractor','7,001','8,500']],
+     assigns:[['Staff','Building access','Brussels HQ'],['Visitor','Visitor access','Brussels HQ'],['Contractor','Restricted zones','Antwerp Hub']],
+     maps:[['M. Vermeulen','4821'],['J. Dewael','4822']],
+     history:[['Disconnected','st-red','Agent disconnected','Jun 10, 2026, 9:53:44 AM'],
+              ['Config Error','st-gold','Connection refused (localhost:8090)','Jun 10, 2026, 9:51:54 AM'],
+              ['Config Error','st-gold','Connection refused (localhost:8090)','Jun 10, 2026, 9:51:45 AM'],
+              ['Operational','st-green','Agent connected','Jun 10, 2026, 9:51:45 AM'],
+              ['Disconnected','st-red','Agent disconnected','Jun 9, 2026, 12:20:08 PM'],
+              ['Config Error','st-gold','Connection refused (localhost:8090)','Jun 9, 2026, 12:19:46 PM'],
+              ['Config Error','st-gold','Connection refused (localhost:8090)','Jun 9, 2026, 12:17:36 PM'],
+              ['Config Error','st-gold','Connection refused (localhost:8090)','Jun 9, 2026, 12:15:26 PM']]},
+
+    {id:'unipass', name:'UniPass demo', logo:'UP', color:'#5A2D82', system:'UniPass · access control system',
+     status:'Offline', stClass:'st-red', last:'metadata unavailable', offline:true, locked:true, directives:true,
+     warn:"Live metadata could not be loaded from the access control system. The system may be offline. You can still view and edit the configuration below.",
+     cfg:{api:'https://unipass.demo.local', user:'idtech', dir:'1', app:'IDTECH_DEMO', ssl:false},
+     badges:[['Visitor','6,000','7,000']],
+     assigns:[['Visitor','Visitor access','Idtech Demo Case2']],
+     maps:[['Subject 3','3']],
+     history:[['Disconnected','st-red','Agent disconnected','Jun 9, 2026, 4:12:08 PM'],
+              ['Config Error','st-gold','Metadata fetch failed','Jun 9, 2026, 4:10:01 PM'],
+              ['Operational','st-green','Agent connected','Jun 8, 2026, 9:00:00 AM']]}
+  ];
+
+  /* ---- list ---- */
+  const list=document.getElementById('agent-list');
+  list.innerHTML=AGENTS.map(a=>
+    '<div class="lrow" data-agent="'+a.id+'">'+
+      '<div class="lav" style="background:'+a.color+';color:#fff">'+a.logo+'</div>'+
+      '<div class="lb"><div class="lt">'+a.name+'</div><div class="ld">'+a.system+'</div></div>'+
+      '<div class="lcol" style="min-width:160px"><span class="st '+a.stClass+'"><span class="sdot"></span>'+a.status+'</span>'+
+        '<div style="font-size:11px;color:var(--faint);margin-top:3px">'+a.last+'</div></div>'+
+      '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>'+
+    '</div>').join('');
+  list.querySelectorAll('.lrow').forEach(r=>r.addEventListener('click',()=>openAgent(r.dataset.agent)));
+  document.getElementById('agent-add').addEventListener('click',()=>toast('Add-agent wizard would open'));
+
+  /* ---- drawer ---- */
+  const ov=document.getElementById('ov'), drawer=document.getElementById('agent-drawer'), body=document.getElementById('ad-body');
+  function closeAgent(){drawer.classList.remove('show');ov.classList.remove('show');}
+  ov.addEventListener('click',closeAgent);
+  document.getElementById('ad-close').addEventListener('click',closeAgent);
+  window.addEventListener('keydown',e=>{if(e.key==='Escape')closeAgent();});
+
+  function badgeTable(a){
+    return a.badges.map(b=>'<tr><td><input class="mini-in" value="'+b[0]+'"></td>'+
+      '<td><input class="mini-in data" value="'+b[1]+'"></td>'+
+      '<td><input class="mini-in data" value="'+b[2]+'"></td>'+
+      '<td style="width:42px"><button class="xrow">'+trash+'</button></td></tr>').join('');
+  }
+  function assignTable(a){
+    const lock=a.locked?' locked':'';
+    return a.assigns.map(s=>'<tr><td><input class="mini-in" value="'+s[0]+'"></td>'+
+      '<td><input class="mini-in'+lock+'" value="'+s[1]+'" readonly></td>'+
+      '<td><input class="mini-in'+lock+'" value="'+s[2]+'" readonly></td>'+
+      '<td style="width:42px"><button class="xrow">'+trash+'</button></td></tr>').join('');
+  }
+  function mapTable(a){
+    return a.maps.map(m=>'<tr><td><span class="subj-av">'+m[0].split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()+'</span>'+m[0]+'</td>'+
+      '<td class="data">'+m[1]+'</td>'+
+      '<td style="width:42px"><button class="xrow">'+trash+'</button></td></tr>').join('');
+  }
+
+  function openAgent(id){
+    const a=AGENTS.find(x=>x.id===id); if(!a)return;
+    document.getElementById('ad-logo').textContent=a.logo;
+    document.getElementById('ad-logo').style.background=a.color;
+    document.getElementById('ad-name').innerHTML=a.name+' <span class="st '+a.stClass+'"><span class="sdot"></span>'+a.status+'</span>';
+    document.getElementById('ad-sub').textContent=a.system;
+
+    let h='';
+    if(a.warn) h+='<div class="warn-strip">'+tri+'<div>'+a.warn+'</div></div>';
+
+    /* connection */
+    h+='<div class="panel"><div class="panel-h"><h3>Connection</h3></div><div class="panel-b">'+
+      '<div class="sf"><label>API URL</label><input type="text" class="data" value="'+a.cfg.api+'"></div>'+
+      '<div class="sgrid"><div class="sf"><label>Username</label><input type="text" value="'+a.cfg.user+'"></div>'+
+      '<div class="sf"><label>Password</label><input type="password" value="secret123"></div></div>'+
+      '<div class="sgrid"><div class="sf"><label>Directory ID</label><input type="text" class="data" value="'+a.cfg.dir+'"></div>'+
+      '<div class="sf"><label>Application ID</label><input type="text" class="data" value="'+a.cfg.app+'"></div></div>'+
+      '<div style="display:flex;align-items:center;gap:11px;margin-top:4px"><span class="sw'+(a.cfg.ssl?' on':'')+'" data-sw></span><span style="font-size:13px;font-weight:600;color:var(--ink)">Validate SSL certificate</span></div>'+
+      '<div style="display:flex;justify-content:flex-end;margin-top:18px"><button class="btn primary" data-toast="Agent configuration saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Save configuration</button></div>'+
+      '</div></div>';
+
+    /* badge types */
+    h+='<div class="panel"><div class="panel-h"><h3>Badge types</h3><button class="btn ghost sm" data-toast="Add a badge type">+ Add</button></div><div class="panel-b">'+
+      '<table class="dtbl"><tr><th>Name</th><th>Start of range</th><th>End of range</th><th></th></tr>'+badgeTable(a)+'</table></div></div>';
+
+    /* access assignments — pushed from PACS */
+    h+='<div class="panel"><div class="panel-h"><h3>Access assignments</h3><button class="btn ghost sm" data-toast="Add an access assignment">+ Add</button></div><div class="panel-b">'+
+      (a.locked
+        ? '<div class="sub-note" style="color:#9a7400">Dropdowns unavailable — metadata could not be loaded.</div>'
+        : '<div class="sub-note">Access rules and sites are <b>pushed from '+a.name+'</b> — Axxession mirrors the access zones read-only and maps badge types onto them.</div>')+
+      '<table class="dtbl"><tr><th>Name</th><th>Access rule</th><th>Site</th><th></th></tr>'+assignTable(a)+'</table></div></div>';
+
+    /* operational directives (unipass) */
+    if(a.directives){
+      h+='<div class="panel"><div class="panel-h"><h3>Operational directives <span style="color:var(--faint);font-weight:600">(0)</span></h3><button class="btn ghost sm" data-toast="New directive">+ New directive</button></div>'+
+        '<div class="panel-b" style="text-align:center;padding:34px"><div style="color:var(--faint);font-size:13px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:26px;height:26px;margin-bottom:8px"><path d="M12 2 2 12l10 10 10-10z"/></svg><div>No directives issued</div></div></div></div>';
+    }
+
+    /* identity mappings */
+    h+='<div class="panel"><div class="panel-h"><h3>Identity mappings <span style="color:var(--faint);font-weight:600">('+a.maps.length+')</span></h3></div><div class="panel-b">'+
+      '<div class="sub-note">Subjects linked to their external ID in this access control system.</div>'+
+      '<table class="dtbl"><tr><th>Subject</th><th>External ID</th><th></th></tr>'+mapTable(a)+'</table></div></div>';
+
+    /* status history */
+    h+='<div class="panel"><div class="panel-h"><h3>Status history <span style="color:var(--faint);font-weight:600">('+(a.id==='lenel'?173:a.history.length)+')</span></h3></div><div class="panel-b">'+
+      '<table class="dtbl"><tr><th>Status</th><th>Details</th><th>Reported at</th></tr>'+
+      a.history.map(r=>'<tr><td><span class="st '+r[1]+'"><span class="sdot"></span>'+r[0]+'</span></td><td>'+r[2]+'</td><td class="r data">'+r[3]+'</td></tr>').join('')+
+      '</table></div></div>';
+
+    body.innerHTML=h;
+    body.scrollTop=0;
+    body.querySelectorAll('[data-sw]').forEach(s=>s.addEventListener('click',()=>s.classList.toggle('on')));
+    body.querySelectorAll('[data-toast]').forEach(b=>b.addEventListener('click',()=>toast(b.dataset.toast)));
+    body.querySelectorAll('.xrow').forEach(b=>b.addEventListener('click',function(){this.closest('tr').remove();toast('Row removed');}));
+    ov.classList.add('show'); drawer.classList.add('show');
+  }
+})();
+
+/* ---- Notifications routing ---- */
+(function(){
+  const EVENTS=[
+    {e:'Door forced open',d:'Someone opened a door without a valid credential',ch:[1,1,1]},
+    {e:'Door held / propped',d:'A door stayed open beyond its timeout',ch:[0,0,1]},
+    {e:'Reader or controller offline',d:'Hardware stopped responding',ch:[1,0,1]},
+    {e:'Contractor compliance lapsed',d:'A required document expired — access auto-blocked',ch:[1,0,1]},
+    {e:'After-hours access',d:'Entry to a restricted zone outside scheduled hours',ch:[1,1,1]},
+    {e:'New operator invited',d:'Someone was granted console access',ch:[1,0,0]},
+    {e:'Role or permission changed',d:'A role definition was edited',ch:[1,0,1]},
+    {e:'Failed sign-in burst',d:'Repeated failed logins for one account',ch:[1,1,0]}
+  ];
+  const chk=on=>'<span class="ncheck'+(on?' on':'')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l4 4 10-10"/></svg></span>';
+  let h='<div class="nrow nhead"><span class="nlbl"></span><span>Email</span><span>SMS</span><span>In-app</span></div>';
+  EVENTS.forEach(ev=>{
+    h+='<div class="nrow"><div class="nlbl">'+ev.e+'<small>'+ev.d+'</small></div>'+
+      ev.ch.map(c=>'<div class="ncell">'+chk(c)+'</div>').join('')+'</div>';
+  });
+  document.getElementById('notif-list').innerHTML=h;
+  document.querySelectorAll('#notif-list .ncheck').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('on')));
+})();
+
+/* ---- Save buttons ---- */
+document.querySelectorAll('.save-btn').forEach(b=>b.addEventListener('click',()=>toast('Settings saved')));
+document.querySelectorAll('.btn.danger').forEach(b=>b.addEventListener('click',e=>{if(b.textContent.includes('purge')||b.textContent.includes('Run'))toast('Purge would run after confirmation');}));
+if(window._axxBindTips)window._axxBindTips();
+
+</script>
+</body>
+</html>

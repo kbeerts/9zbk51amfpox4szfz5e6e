@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axxession · Contractors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#42464D; --accent:#275788; --deep:#1D4268;
+    --blue-soft:#EEF3F8; --soft:#F4F5F6; --line:#E2E4E8;
+    --muted:#787C84; --white:#FFFFFF; --faint:#9AA0A8;
+    --gold:#CC9900; --green:#006600; --red:#AA0000; --magenta:#990066;
+    --gold-soft:rgba(204,153,0,.12); --green-soft:rgba(0,102,0,.10);
+    --red-soft:rgba(170,0,0,.09); --magenta-soft:rgba(153,0,102,.09);
+    --accent-soft:rgba(39,87,136,.10);
+    --shadow:0 1px 2px rgba(66,70,77,.05), 0 4px 18px rgba(66,70,77,.05);
+    --shadow-sm:0 1px 2px rgba(66,70,77,.06);
+    --radius:14px;
+    --font:"Montserrat",-apple-system,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--font);background:var(--soft);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.5;overflow:hidden}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#D4D8DE;border-radius:20px;border:2px solid var(--soft)}
+  ::-webkit-scrollbar-track{background:transparent}
+  .data{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+
+  /* shell */
+  .app{display:grid;grid-template-columns:240px 1fr;height:100vh;transition:grid-template-columns .22s ease}
+  .rail{background:var(--deep);color:rgba(255,255,255,.72);display:flex;flex-direction:column;padding:22px 16px;overflow-y:auto}
+  .brand{display:flex;align-items:center;gap:11px;padding:4px 8px 24px}
+  .brand .mark{width:34px;height:34px;flex:none;color:#fff}
+  .brand b{font-size:18px;letter-spacing:1.5px;font-weight:700;color:#fff;display:block}
+  .brand span{display:block;font-size:9.5px;color:rgba(255,255,255,.5);letter-spacing:.18em;text-transform:uppercase;margin-top:2px;font-weight:600}
+  .nav-group{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.42);padding:18px 10px 8px;font-weight:700}
+  .nav-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.72);font-size:13.5px;font-weight:500;transition:.16s background,.16s color}
+  .nav-item svg{width:18px;height:18px;flex:none;stroke-width:1.7}
+  .nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+  .nav-item.active{background:rgba(255,255,255,.13);color:#fff;font-weight:600}
+  .nav-item .count{margin-left:auto;font-size:11px;font-weight:600;color:rgba(255,255,255,.55)}
+  .nav-item .count.alert{color:#fff;background:var(--gold);border-radius:20px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+  .fav-star{margin-left:auto;width:18px;height:18px;flex:none;color:rgba(255,255,255,.32);opacity:0;transition:.13s;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .fav-star svg{width:100%;height:100%}
+  .nav-item:hover .fav-star{opacity:1}
+  .nav-item.faved .fav-star{opacity:1;color:var(--gold)}
+  .nav-item.faved .fav-star svg{fill:var(--gold)}
+  .fav-star:hover{color:#fff}
+  .nav-item.faved .fav-star:hover{color:var(--gold)}
+  .nav-item .count + .fav-star{margin-left:8px}
+  .rail-foot{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)}
+  .me{display:flex;align-items:center;gap:11px;padding:8px}
+  .me .av{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+  .me small{display:block;color:rgba(255,255,255,.5);font-size:11px}
+  .me b{font-size:13px;font-weight:600;color:#fff}
+
+  /* main */
+  .main{display:flex;flex-direction:column;min-width:0;height:100vh}
+  .topbar{height:64px;flex:none;display:flex;align-items:center;gap:16px;padding:0 28px;border-bottom:1px solid var(--line);background:var(--white)}
+  .search{flex:1;max-width:560px;display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:var(--muted);transition:.15s border-color}
+  .search:hover{border-color:#D4D8DE}
+  .search svg{width:16px;height:16px;flex:none}
+  .search input{background:none;border:none;outline:none;color:var(--ink);font-family:inherit;font-size:13.5px;width:100%}
+  .search input::placeholder{color:var(--muted)}
+  .search kbd{font-size:10.5px;font-weight:600;background:var(--white);border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--muted)}
+  .env{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--muted);background:var(--white);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+  .env .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .top-btn{width:40px;height:40px;border-radius:10px;background:var(--white);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative;transition:.15s}
+  .top-btn:hover{color:var(--ink);border-color:#D4D8DE}
+  .top-btn svg{width:18px;height:18px}
+  .top-btn .badge{position:absolute;top:-5px;right:-5px;background:var(--gold);color:#fff;font-size:9.5px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--white)}
+  .favbar{display:flex;align-items:center;gap:14px;padding:9px 28px;background:var(--white);border-bottom:1px solid var(--line);flex:none;min-height:46px}
+  .fav-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);flex:none;display:flex;align-items:center;gap:6px}
+  .fav-label svg{width:12px;height:12px}
+  .fav-chips{display:flex;gap:8px;flex-wrap:wrap}
+  .fav-chip{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:6px 8px 6px 12px;cursor:pointer;transition:.13s}
+  .fav-chip:hover{background:var(--blue-soft);border-color:#D6E2EE}
+  .fav-chip svg.ci{width:15px;height:15px;flex:none;color:var(--accent);stroke-width:1.8}
+  .fav-chip .x{width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--faint);transition:.12s}
+  .fav-chip .x:hover{background:var(--line);color:var(--ink)}
+  .fav-chip .x svg{width:11px;height:11px;stroke-width:2.4}
+  .fav-hint{font-size:12px;color:var(--faint);font-weight:500}
+
+  .viewport{flex:1;overflow-y:auto;padding:30px 34px 64px}
+  .view{display:none;animation:rise .35s ease both}
+  .view.active{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:26px;flex-wrap:wrap}
+  .page-head .eyebrow{margin-bottom:9px}
+  .page-head h1{font-size:28px;font-weight:800;letter-spacing:-.4px;line-height:1.1}
+  .page-head p{color:var(--muted);font-size:13.5px;margin-top:8px;max-width:640px}
+  .head-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+  .btn{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:10px 15px;border-radius:10px;background:var(--white);border:1px solid var(--line);color:var(--ink);box-shadow:var(--shadow-sm);transition:.15s}
+  .btn:hover{border-color:#D4D8DE;background:var(--soft)}
+  .btn svg{width:15px;height:15px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(39,87,136,.22)}
+  .btn.primary:hover{background:var(--deep);border-color:var(--deep)}
+  .btn.ghost{background:none;box-shadow:none}
+  .btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.danger:hover{background:#8a0000}
+  .btn.sm{padding:7px 11px;font-size:12px}
+
+  /* metrics */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+  .metric{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:18px 19px;position:relative;box-shadow:var(--shadow)}
+  .metric .ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+  .metric .ico svg{width:18px;height:18px;stroke-width:1.8}
+  .metric .v{font-size:29px;font-weight:800;line-height:1;letter-spacing:-.8px}
+  .metric .k{font-size:12px;color:var(--muted);margin-top:7px;font-weight:500}
+  .metric .delta{position:absolute;top:19px;right:19px;font-size:11px;font-weight:600}
+  .delta.good{color:var(--green)} .delta.warn{color:var(--gold)} .delta.info{color:var(--accent)} .delta.bad{color:var(--red)}
+  .i-blue{background:var(--accent-soft);color:var(--accent)}
+  .i-green{background:var(--green-soft);color:var(--green)}
+  .i-gold{background:var(--gold-soft);color:#9a7400}
+  .i-red{background:var(--red-soft);color:var(--red)}
+  .i-mag{background:var(--magenta-soft);color:var(--magenta)}
+  .i-deep{background:var(--deep);color:#fff}
+
+  /* panels & columns */
+  .cols{display:grid;grid-template-columns:1.12fr 1fr;gap:20px;align-items:start}
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel-h{display:flex;align-items:center;justify-content:space-between;padding:17px 19px;border-bottom:1px solid var(--line)}
+  .panel-h h3{font-size:15px;font-weight:700}
+  .panel-h .link{font-size:12px;color:var(--accent);font-weight:600;cursor:pointer}
+  .panel-h .pill{font-size:11px;font-weight:600;background:var(--gold-soft);color:#9a7400;padding:4px 10px;border-radius:20px}
+  .panel-b{padding:8px}
+
+  .section-label{margin:32px 2px 14px}
+  .section-label .eyebrow{margin-bottom:7px}
+  .section-label h2{font-size:19px;font-weight:800;letter-spacing:-.3px}
+
+  /* generic toolbar */
+  .toolbar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .toolbar .search{flex:1;min-width:240px;max-width:none}
+  .fsel{font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:9px;padding:9px 11px;cursor:pointer;box-shadow:var(--shadow-sm)}
+  .fsel:focus{outline:none;border-color:var(--accent)}
+  .count-line{font-size:12.5px;color:var(--muted);font-weight:500;margin:0 2px 14px}
+  .count-line b{color:var(--ink);font-weight:700}
+
+  /* generic list */
+  .list{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .lrow{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+  .lrow:last-child{border-bottom:none}
+  .lrow:hover{background:var(--soft)}
+  .lrow .lav{width:38px;height:38px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;letter-spacing:.02em}
+  .lrow .lb{min-width:0;flex:1}
+  .lrow .lt{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lrow .ld{font-size:11.5px;color:var(--faint);font-weight:500;margin-top:2px}
+  .lrow .lmeta{font-size:12.5px;color:var(--muted);font-weight:500;white-space:nowrap}
+  .lrow .lmeta b{color:var(--ink);font-weight:700}
+  .lrow .lcol{flex:none;text-align:right}
+  .lrow .chev{width:18px;height:18px;color:var(--faint);flex:none}
+
+  .av-blue{background:var(--accent-soft);color:var(--accent)}
+  .av-green{background:var(--green-soft);color:var(--green)}
+  .av-gold{background:var(--gold-soft);color:#9a7400}
+  .av-red{background:var(--red-soft);color:var(--red)}
+  .av-mag{background:var(--magenta-soft);color:var(--magenta)}
+  .av-deep{background:var(--deep);color:#fff}
+
+  /* status pills */
+  .st{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:.02em;white-space:nowrap}
+  .st .sdot{width:7px;height:7px;border-radius:50%}
+  .st-green{background:var(--green-soft);color:var(--green)} .st-green .sdot{background:var(--green)}
+  .st-gold{background:var(--gold-soft);color:#9a7400} .st-gold .sdot{background:var(--gold)}
+  .st-red{background:var(--red-soft);color:var(--red)} .st-red .sdot{background:var(--red)}
+  .st-blue{background:var(--accent-soft);color:var(--accent)} .st-blue .sdot{background:var(--accent)}
+  .st-grey{background:var(--soft);color:var(--muted)} .st-grey .sdot{background:var(--faint)}
+  .st-mag{background:var(--magenta-soft);color:var(--magenta)} .st-mag .sdot{background:var(--magenta)}
+
+  .tag{font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:6px;white-space:nowrap}
+  .tag-blue{background:var(--accent-soft);color:var(--accent)} .tag-green{background:var(--green-soft);color:var(--green)} .tag-gold{background:var(--gold-soft);color:#9a7400} .tag-red{background:var(--red-soft);color:var(--red)} .tag-grey{background:var(--soft);color:var(--muted)} .tag-mag{background:var(--magenta-soft);color:var(--magenta)}
+
+  /* cards grid */
+  .cards{display:grid;gap:16px}
+  .cards.c2{grid-template-columns:repeat(2,1fr)}
+  .cards.c3{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;transition:.15s}
+  .card.click{cursor:pointer}
+  .card.click:hover{border-color:#CDD2D9;transform:translateY(-2px);box-shadow:0 6px 22px rgba(66,70,77,.09)}
+  .card .ch{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .card .ch .cico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none}
+  .card .ch .cico svg{width:20px;height:20px;stroke-width:1.7}
+  .card .ch .ct{font-size:14.5px;font-weight:700}
+  .card .ch .cs{font-size:11.5px;color:var(--faint);font-weight:500;margin-top:1px}
+
+  /* key-value */
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;align-items:baseline}
+  .kv dt{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  .kv dd{font-size:13px;font-weight:600;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+
+  /* form fields */
+  .sf{margin-bottom:16px}
+  .sf > label{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+  .sf input[type=text],.sf input[type=email],.sf input[type=number],.sf select,.sf textarea{width:100%;font-family:inherit;font-size:13.5px;font-weight:500;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:9px;padding:10px 12px;outline:none;transition:.15s}
+  .sf textarea{resize:vertical;min-height:78px;line-height:1.5}
+  .sf input:focus,.sf select:focus,.sf textarea:focus{border-color:var(--accent)}
+  .sf .hint{font-size:11.5px;color:var(--faint);font-weight:500;margin-top:6px}
+  .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  .segwrap{display:flex;flex-wrap:wrap;gap:6px}
+  .segchip{font-size:11.5px;font-weight:600;padding:7px 11px;border-radius:8px;background:var(--soft);border:1px solid var(--line);color:var(--muted);transition:.13s}
+  .segchip:hover{color:var(--ink);border-color:#D4D8DE}
+  .segchip.active{background:var(--accent-soft);border-color:rgba(39,87,136,.32);color:var(--accent)}
+  .swrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid var(--line)}
+  .swrow.first{border-top:none}
+  .swrow .swl{font-size:12.5px;font-weight:600}
+  .swrow .swl small{display:block;font-size:11px;color:var(--faint);font-weight:500;margin-top:2px;max-width:420px}
+  .toggle{width:42px;height:24px;border-radius:20px;background:var(--accent);position:relative;flex:none;transition:.2s;cursor:pointer}
+  .toggle::after{content:"";position:absolute;top:3px;left:21px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .toggle.off{background:#CDD2D9}.toggle.off::after{left:3px}
+
+  /* split detail */
+  .split{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start}
+
+  /* empty */
+  .empty{padding:54px 16px;text-align:center;color:var(--faint);font-weight:500}
+  .empty svg{width:40px;height:40px;margin-bottom:14px;color:#C7CDD4}
+  .empty b{display:block;color:var(--muted);font-size:14px;font-weight:700;margin-bottom:6px}
+
+  /* toast */
+  .toast-wrap{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:10000;display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:none}
+  .toast{display:flex;align-items:center;gap:11px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:12px 16px;border-radius:11px;box-shadow:0 12px 34px rgba(66,70,77,.30);opacity:0;transform:translateY(12px);transition:.24s ease;max-width:480px}
+  .toast.on{opacity:1;transform:none}
+  .toast .ti{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none;background:rgba(255,255,255,.16)}
+  .toast .ti svg{width:14px;height:14px}
+
+  /* tooltip */
+  .tip-bubble{position:fixed;z-index:9999;background:var(--ink);color:#fff;font:600 12px/1.35 var(--font);padding:8px 11px;border-radius:8px;max-width:240px;box-shadow:0 8px 24px rgba(66,70,77,.22);opacity:0;transform:translateY(-3px);transition:opacity .12s ease,transform .12s ease;pointer-events:none}
+  .tip-bubble.on{opacity:1;transform:none}
+
+  /* collapse */
+  .app.nav-collapsed{grid-template-columns:72px 1fr}
+  .app.nav-collapsed .brand b,.app.nav-collapsed .brand span,.app.nav-collapsed .nav-item span,
+  .app.nav-collapsed .nav-group,.app.nav-collapsed .me small,.app.nav-collapsed .me b,
+  .app.nav-collapsed .nav-item .count,.app.nav-collapsed .fav-star{display:none}
+  .app.nav-collapsed .nav-item{justify-content:center}
+  .app.nav-collapsed .brand{justify-content:center;padding-left:0;padding-right:0}
+  .app.nav-collapsed .me{justify-content:center}
+
+  @media(max-width:1180px){
+    .metrics{grid-template-columns:repeat(2,1fr)}
+    .cols,.split{grid-template-columns:1fr}
+    .cards.c3{grid-template-columns:repeat(2,1fr)}
+    .sgrid{grid-template-columns:1fr}
+  }
+  @media(max-width:920px){
+    .app{grid-template-columns:68px 1fr}
+    .brand b,.brand span,.nav-item span,.nav-group,.me small,.me b,.nav-item .count,.fav-star{display:none}
+    .nav-item{justify-content:center}
+    .cards.c2,.cards.c3{grid-template-columns:1fr}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Contractor module specifics ===== */
+
+/* Compliance traffic-light board */
+.board-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow-sm)}
+#board{display:table;border-collapse:collapse;width:100%;min-width:760px}
+.brow{display:table-row}
+.brow.bhead .bcell{background:var(--soft);font-weight:700;color:var(--ink);font-size:11px;letter-spacing:.04em;text-transform:uppercase;position:sticky;top:0}
+.bcell{display:table-cell;padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:13px}
+.bcell.bco{min-width:230px;border-right:1px solid var(--line)}
+.bcell.bdoc{text-align:center;width:120px}
+.bco-name{display:flex;align-items:center;gap:11px}
+.bco-name .av{width:34px;height:34px;border-radius:9px;font-size:12px;flex:none}
+.bco-name b{font-weight:650;font-size:13.5px;color:var(--ink);display:block}
+.bco-name small{color:var(--muted);font-size:11.5px}
+.cellpill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:650;padding:5px 11px;border-radius:20px;white-space:nowrap}
+.cellpill .d{width:7px;height:7px;border-radius:50%;flex:none}
+.cp-ok{background:var(--green-soft);color:var(--green)} .cp-ok .d{background:var(--green)}
+.cp-warn{background:var(--gold-soft);color:#8a6a00} .cp-warn .d{background:var(--gold)}
+.cp-bad{background:var(--red-soft);color:var(--red)} .cp-bad .d{background:var(--red)}
+.cp-na{background:var(--soft);color:var(--faint)} .cp-na .d{background:var(--faint)}
+.brow.lapsed .bcell.bco{box-shadow:inset 3px 0 0 var(--red)}
+.brow:hover .bcell{background:var(--blue-soft)}
+.brow.bhead:hover .bcell{background:var(--soft)}
+
+.board-legend{display:flex;gap:22px;flex-wrap:wrap;margin-top:16px;padding:0 4px}
+.board-legend .lg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.board-legend .lg .d{width:9px;height:9px;border-radius:50%}
+
+/* Overview mini-board */
+.miniboard{display:flex;flex-direction:column;gap:2px}
+.mb-row{display:grid;grid-template-columns:1.5fr repeat(5,1fr);gap:8px;align-items:center;padding:9px 6px;border-radius:9px}
+.mb-row:hover{background:var(--blue-soft)}
+.mb-row.mb-head{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);font-weight:700;padding-bottom:4px}
+.mb-co{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--ink)}
+.mb-co .av{width:28px;height:28px;border-radius:8px;font-size:11px;flex:none}
+.mb-dot{justify-self:center;width:12px;height:12px;border-radius:50%;position:relative}
+.mb-dot.ok{background:var(--green)} .mb-dot.warn{background:var(--gold)} .mb-dot.bad{background:var(--red)} .mb-dot.na{background:var(--line)}
+
+/* On-site & expiring overview rows */
+.mini-row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.mini-row:last-child{border-bottom:0}
+.mini-row .av{width:34px;height:34px;border-radius:9px;font-size:12px;flex:none}
+.mini-row .mr-main{flex:1;min-width:0}
+.mini-row .mr-main b{font-size:13px;font-weight:600;color:var(--ink);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-row .mr-main small{font-size:11.5px;color:var(--muted)}
+.mini-row .mr-side{text-align:right;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.mini-row .mr-side b{display:block;font-size:12.5px;color:var(--ink)}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="16.5" stroke-width="1.4"/><circle cx="20" cy="20" r="11.5" stroke-width="2"/><circle cx="20" cy="20" r="6.5" stroke-width="2.4"/><circle cx="20" cy="20" r="2" fill="currentColor" stroke="none"/></svg>
+      <div><b>AXXESSION</b><span>Contractors</span></div>
+    </div>
+    <nav>
+      <div class="nav-group">Contractors</div>
+      <button class="nav-item active" data-view="overview" data-tip="Compliance, who's on site, and what's expiring" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg><span>Overview</span></button>
+      <button class="nav-item" data-view="companies" data-tip="Contractor firms and their contracts" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 9h.01M12 9h.01M15 9h.01M9 13h.01M12 13h.01M15 13h.01"/></svg><span>Companies</span><span class="count">7</span></button>
+      <button class="nav-item" data-view="workers" data-tip="Individual contractors and their access" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11"/></svg><span>Workers</span><span class="count">105</span></button>
+
+      <div class="nav-group">Compliance</div>
+      <button class="nav-item" data-view="compliance" data-tip="Insurance, RAMS and certifications by company" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/></svg><span>Compliance board</span><span class="count alert">4</span></button>
+      <button class="nav-item" data-view="inductions" data-tip="Site safety inductions and their expiry" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2 3 7v6c0 5 3.5 8 9 9 5.5-1 9-4 9-9V7z"/><path d="M9 12l2 2 4-4"/></svg><span>Inductions</span></button>
+      <button class="nav-item" data-view="onsite" data-tip="Contractors signed in across the estate right now" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>On site now</span><span class="count">23</span></button>
+    </nav>
+    <div class="rail-foot">
+      <div class="me" data-tip="Signed in as Contractor Compliance Lead" data-tip-pos="right"><div class="av">TJ</div><div><b>T. Janssens</b><small>Contractor Compliance</small></div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="top-btn" id="nav-toggle" data-tip="Hide menu" data-tip-pos="bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <label class="search" data-tip="Find any company, worker or document"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input readonly placeholder="Find any company, worker or document…"><kbd>⌘K</kbd></label>
+      <div class="env" data-tip="Production environment · EU-West region" data-tip-pos="bottom"><span class="dot"></span> Production · EU-West</div>
+      <button class="top-btn" data-tip="4 compliance items need attention" data-tip-pos="bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge">4</span></button>
+    </header>
+    <div class="favbar"><span class="fav-label"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .6l3.7 7.4 8.2 1.2-5.9 5.8 1.4 8.2L12 18.9l-7.3 3.9 1.4-8.2L.1 9.2l8.2-1.2z"/></svg>Favourites</span><div class="fav-chips" id="fav-chips"></div><span class="fav-hint" id="fav-hint">Tap the ☆ on any menu item to pin it here</span></div>
+
+    <div class="viewport">
+
+      <!-- OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="page-head">
+          <div><div class="eyebrow">Contractor management</div><h1>Nobody works on site without clearing compliance</h1><p>Every contractor firm, every worker, and the paperwork that lets them through the door — insurance, method statements, certifications and site inductions, all in one place. Lapse a document and access stops automatically.</p></div>
+          <div class="head-actions"><button class="btn" id="ov-add-co"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 5v14M5 12h14"/></svg>Onboard company</button><button class="btn primary" id="ov-view-board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3 8-8"/></svg>Compliance board</button></div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><div class="ico i-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="v data">105</div><div class="k">Active workers · 7 firms</div><div class="delta good">23 on site</div></div>
+          <div class="metric"><div class="ico i-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/></svg></div><div class="v data">86<span style="font-size:18px">%</span></div><div class="k">Fully compliant firms</div></div>
+          <div class="metric"><div class="ico i-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div><div class="v data">9</div><div class="k">Documents expiring ≤30 days</div><div class="delta warn">act soon</div></div>
+          <div class="metric"><div class="ico i-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div><div class="v data">4</div><div class="k">Lapsed — access blocked</div><div class="delta bad">blocking</div></div>
+        </div>
+
+        <div class="cols">
+          <div class="panel">
+            <div class="panel-h"><h3>Compliance board</h3><span class="link" id="ov-board-link">Open full board →</span></div>
+            <div class="panel-b" style="padding:6px 10px 14px"><div id="ov-board"></div></div>
+          </div>
+          <div>
+            <div class="panel" style="margin-bottom:20px">
+              <div class="panel-h"><h3>On site now</h3><span class="pill" style="background:var(--green-soft);color:var(--green)">23 signed in</span></div>
+              <div class="panel-b" id="ov-onsite"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-h"><h3>Expiring soon</h3><span class="pill">9 items</span></div>
+              <div class="panel-b" id="ov-expiring"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMPANIES -->
+      <section id="view-companies" class="view">
+        <div class="page-head"><div><div class="eyebrow">Companies</div><h1>Contractor firms</h1><p>The companies you have agreements with. Each carries its own insurance and certifications; workers inherit their firm's standing but still need a personal induction per site.</p></div>
+          <div class="head-actions"><button class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 5v14M5 12h14"/></svg>Onboard company</button></div></div>
+        <div class="toolbar">
+          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="co-search" placeholder="Search companies…"></label>
+          <select class="fsel" id="co-trade"><option value="">All trades</option></select>
+          <select class="fsel" id="co-status"><option value="">All standings</option><option>Compliant</option><option>Expiring</option><option>Lapsed</option></select>
+        </div>
+        <div class="count-line" id="co-count"></div>
+        <div class="list" id="co-list"></div>
+      </section>
+
+      <!-- WORKERS -->
+      <section id="view-workers" class="view">
+        <div class="page-head"><div><div class="eyebrow">Workers</div><h1>Individual contractors</h1><p>People badged to work on your sites. Access reflects both their firm's compliance and their own site inductions — block either and the badge stops at the door.</p></div>
+          <div class="head-actions"><button class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 5v14M5 12h14"/></svg>Add worker</button></div></div>
+        <div class="toolbar">
+          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="wk-search" placeholder="Search workers…"></label>
+          <select class="fsel" id="wk-co"><option value="">All companies</option></select>
+          <select class="fsel" id="wk-status"><option value="">All access</option><option>Active</option><option>Pending</option><option>Suspended</option></select>
+        </div>
+        <div class="count-line" id="wk-count"></div>
+        <div class="list" id="wk-list"></div>
+      </section>
+
+      <!-- COMPLIANCE -->
+      <section id="view-compliance" class="view">
+        <div class="page-head"><div><div class="eyebrow">Compliance board</div><h1>Every firm, every required document</h1><p>Green is valid, amber is expiring within 30 days, red is lapsed. A red cell blocks every worker at that firm until it's resolved — no exceptions, no manual door overrides.</p></div>
+          <div class="head-actions"><button class="btn" id="cb-export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Export evidence</button></div></div>
+        <div class="board-wrap"><div id="board"></div></div>
+        <div class="board-legend" id="board-legend"></div>
+      </section>
+
+      <!-- INDUCTIONS -->
+      <section id="view-inductions" class="view">
+        <div class="page-head"><div><div class="eyebrow">Inductions</div><h1>Site safety inductions</h1><p>Before anyone works at a site, they complete its induction — fire routes, hazards, escalation. Inductions expire yearly; a lapsed one quietly removes that site from a worker's access.</p></div>
+          <div class="head-actions"><button class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 5v14M5 12h14"/></svg>New induction</button></div></div>
+        <div class="cards c2" id="ind-cards"></div>
+      </section>
+
+      <!-- ON SITE -->
+      <section id="view-onsite" class="view">
+        <div class="page-head"><div><div class="eyebrow">On site now</div><h1>Signed in across the estate</h1><p>Live from check-in zones. Everyone here has cleared compliance and induction — this is your evacuation roll-call if you ever need it.</p></div>
+          <div class="head-actions"><button class="btn" id="os-roll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M9 16h6"/></svg>Evacuation roll-call</button></div></div>
+        <div class="toolbar">
+          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="os-search" placeholder="Search who's on site…"></label>
+          <select class="fsel" id="os-site"><option value="">All sites</option></select>
+        </div>
+        <div class="count-line" id="os-count"></div>
+        <div class="list" id="os-list"></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+window.AXX_FAVS=['companies', 'compliance'];
+  /* ---- generic view switching (auto-derived from DOM) ---- */
+  const navItems=[...document.querySelectorAll('.nav-item[data-view]')];
+  const viewSections=[...document.querySelectorAll('.view')];
+  const views=viewSections.map(s=>s.id.replace('view-',''));
+  function show(view){
+    if(!views.includes(view))view=views[0];
+    viewSections.forEach(s=>s.classList.toggle('active',s.id==='view-'+view));
+    navItems.forEach(n=>n.classList.toggle('active',n.dataset.view===view));
+    const vp=document.querySelector('.viewport'); if(vp)vp.scrollTop=0;
+    try{parent.postMessage({type:'axx-subview',view:view},'*');}catch(e){}
+  }
+  navItems.forEach(n=>n.addEventListener('click',()=>show(n.dataset.view)));
+
+  /* ---- collapsible menu ---- */
+  (function(){
+    const t=document.getElementById('nav-toggle'); const app=document.querySelector('.app');
+    if(!t||!app)return;
+    t.addEventListener('click',()=>{const c=app.classList.toggle('nav-collapsed');t.setAttribute('data-tip',c?'Show menu':'Hide menu');});
+  })();
+
+  /* ---- favourites ---- */
+  (function(){
+    const bar=document.getElementById('fav-chips'), hint=document.getElementById('fav-hint');
+    if(!bar)return;
+    const items=[...document.querySelectorAll('.nav-item[data-view]')];
+    const starPath='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9 6.7 19.2l1-5.8L3.5 9.2l5.9-.9L12 3z"/></svg>';
+    function rebuild(){
+      const faved=items.filter(n=>n.classList.contains('faved'));
+      if(hint)hint.style.display=faved.length?'none':'';
+      bar.innerHTML='';
+      faved.forEach(n=>{
+        const view=n.dataset.view;
+        const labelEl=n.querySelector('span:not(.count):not(.fav-star)');
+        const label=labelEl?labelEl.textContent:'View';
+        const icon=n.querySelector('svg').cloneNode(true); icon.setAttribute('class','ci');
+        const chip=document.createElement('button'); chip.className='fav-chip';
+        chip.appendChild(icon);
+        const lab=document.createElement('span'); lab.textContent=label; chip.appendChild(lab);
+        const x=document.createElement('span'); x.className='x'; x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        chip.appendChild(x);
+        chip.addEventListener('click',e=>{ if(e.target.closest('.x')){n.classList.remove('faved');rebuild();return;} if(view)show(view); });
+        bar.appendChild(chip);
+      });
+    }
+    items.forEach(n=>{
+      const star=document.createElement('span'); star.className='fav-star'; star.innerHTML=starPath;
+      star.addEventListener('click',e=>{e.stopPropagation();n.classList.toggle('faved');rebuild();});
+      n.appendChild(star);
+    });
+    (window.AXX_FAVS||[]).forEach(v=>{const it=items.find(n=>n.dataset.view===v);if(it)it.classList.add('faved');});
+    rebuild();
+  })();
+
+  /* ---- toast ---- */
+  let _toastWrap;
+  function toast(msg){
+    if(!_toastWrap){_toastWrap=document.createElement('div');_toastWrap.className='toast-wrap';document.body.appendChild(_toastWrap);}
+    const t=document.createElement('div');t.className='toast';
+    t.innerHTML='<span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l4 4L19 6"/></svg></span><span>'+msg+'</span>';
+    _toastWrap.appendChild(t);requestAnimationFrame(()=>t.classList.add('on'));
+    setTimeout(()=>{t.classList.remove('on');setTimeout(()=>t.remove(),260);},3600);
+  }
+  window.toast=toast;
+
+  /* ---- tooltips ---- */
+  (function(){
+    let tip=null;
+    function place(t){
+      const txt=t.getAttribute('data-tip'); if(!txt)return;
+      tip=document.createElement('div'); tip.className='tip-bubble'; tip.textContent=txt;
+      document.body.appendChild(tip);
+      const r=t.getBoundingClientRect(), tb=tip.getBoundingClientRect();
+      const pos=t.getAttribute('data-tip-pos')||'bottom';
+      let x,y;
+      if(pos==='right'){x=r.right+10;y=r.top+r.height/2-tb.height/2;}
+      else{x=r.left+r.width/2-tb.width/2;y=r.bottom+9;}
+      x=Math.max(8,Math.min(x,window.innerWidth-tb.width-8));
+      y=Math.max(8,Math.min(y,window.innerHeight-tb.height-8));
+      tip.style.left=x+'px'; tip.style.top=y+'px';
+      requestAnimationFrame(()=>tip&&tip.classList.add('on'));
+    }
+    function clear(){ if(tip){tip.remove();tip=null;} }
+    function bind(el){ el.addEventListener('mouseenter',()=>{clear();place(el);}); el.addEventListener('mouseleave',clear); el.addEventListener('click',clear); }
+    function bindAll(){document.querySelectorAll('[data-tip]').forEach(el=>{if(!el._tb){el._tb=1;bind(el);}});}
+    bindAll(); window._axxBindTips=bindAll;
+    window.addEventListener('scroll',clear,true);
+  })();
+
+  /* ---- generic toggles & segchips ---- */
+  document.querySelectorAll('.toggle').forEach(t=>t.addEventListener('click',()=>t.classList.toggle('off')));
+  document.querySelectorAll('[data-seg]').forEach(group=>{
+    group.querySelectorAll('.segchip').forEach(b=>b.addEventListener('click',()=>{
+      group.querySelectorAll('.segchip').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+    }));
+  });
+
+  /* ---- accept sub-view nav from shell launcher ---- */
+  window.addEventListener('message',e=>{ if(e.data&&e.data.type==='axx-goto-subview'&&e.data.view)show(e.data.view); });
+
+/* ============ CONTRACTOR DATA ============ */
+const DOCS=['Public Liability','Employers\u2019 Liability','RAMS','ISO 9001','Right to Work'];
+const DOC_SHORT=['Public Liab.','Employers\u2019','RAMS','ISO 9001','Right to Work'];
+
+// status per doc: ok / warn (expiring <=30d) / bad (lapsed) / na
+const COMPANIES=[
+  {id:'vand',name:'Vanderlinde Facilities',trade:'Facilities management',av:'av-blue',since:'2019',workers:22,onsite:8,
+   docs:['ok','ok','ok','ok','ok'], exp:{0:'14 Mar 2027',1:'14 Mar 2027',2:'02 Sep 2026',3:'30 Jun 2026',4:'\u2014'}},
+  {id:'secn',name:'SecureNet Systems',trade:'Security & electronic',av:'av-deep',since:'2020',workers:15,onsite:3,
+   docs:['ok','ok','ok','ok','ok'], exp:{0:'21 Nov 2026',1:'21 Nov 2026',2:'19 Jan 2027',3:'11 Aug 2026',4:'\u2014'}},
+  {id:'airc',name:'Aircon Belgium',trade:'HVAC & refrigeration',av:'av-gold',since:'2021',workers:18,onsite:5,
+   docs:['ok','ok','warn','ok','ok'], exp:{0:'08 Oct 2026',1:'08 Oct 2026',2:'18 Jul 2026',3:'\u2014',4:'\u2014'}},
+  {id:'brc',name:'BuildRight Construction',trade:'Construction & fit-out',av:'av-red',since:'2018',workers:24,onsite:4,
+   docs:['ok','ok','bad','warn','ok'], exp:{0:'29 May 2027',1:'29 May 2027',2:'11 Jun 2026',3:'24 Jul 2026',4:'\u2014'}},
+  {id:'elec',name:'ElectroTech',trade:'Electrical contracting',av:'av-green',since:'2022',workers:12,onsite:2,
+   docs:['ok','ok','ok','ok','ok'], exp:{0:'03 Feb 2027',1:'03 Feb 2027',2:'27 Oct 2026',3:'15 Dec 2026',4:'\u2014'}},
+  {id:'cate',name:'CaterPlus',trade:'Catering & hospitality',av:'av-mag',since:'2021',workers:9,onsite:1,
+   docs:['ok','warn','na','ok','ok'], exp:{0:'30 Sep 2026',1:'12 Jul 2026',2:'\u2014',3:'09 Apr 2027',4:'\u2014'}},
+  {id:'gren',name:'GreenScape',trade:'Grounds & landscaping',av:'av-green',since:'2023',workers:5,onsite:0,
+   docs:['bad','ok','ok','na','ok'], exp:{0:'02 Jun 2026',1:'17 Jan 2027',2:'05 Nov 2026',3:'\u2014',4:'\u2014'}}
+];
+function standing(c){ if(c.docs.includes('bad'))return 'Lapsed'; if(c.docs.includes('warn'))return 'Expiring'; return 'Compliant'; }
+function standSt(s){ return s==='Compliant'?'st-green':s==='Expiring'?'st-gold':'st-red'; }
+
+const SITES=['Brussels HQ','Antwerp Logistics','Amsterdam Office','Munich Hub','Paris Office','London Bridge'];
+const FIRST=['Jan','Pieter','Tom','Sophie','Lars','Marie','Dirk','Anke','Bram','Femke','Koen','Lotte','Wout','Ines','Stijn','Nora','Ruben','Eva','Joris','Lena','Bas','Mila','Sven','Hanne','Niels'];
+const LAST=['Peeters','Janssen','Maes','Willems','Claes','Goossens','Wouters','De Smet','Mertens','Hermans','Dubois','Lambert','Martin','Bernard','Schmidt','Fischer','Weber','Meyer','Bakker','Visser','Smit','De Vries'];
+
+// 105 workers spread across companies
+const WORKERS=[];
+let wi=0;
+COMPANIES.forEach(c=>{
+  for(let i=0;i<c.workers;i++){
+    const fn=FIRST[(wi*3+i)%FIRST.length], ln=LAST[(wi*5+i)%LAST.length];
+    const site=SITES[(wi+i)%SITES.length];
+    const onsite=i<c.onsite;
+    let access='Active', why='';
+    const st=standing(c);
+    if(st==='Lapsed'){access='Suspended';why='Firm compliance lapsed';}
+    else if(i%17===0){access='Pending';why='Awaiting site induction';}
+    else if(i%23===0){access='Suspended';why='Induction expired';}
+    WORKERS.push({id:'W'+(2200+wi),name:fn+' '+ln,co:c.name,coId:c.id,av:c.av,trade:c.trade,site,access,why,onsite,
+      since:onsite?(['07:42','08:05','08:18','09:30','06:55'][i%5]):''});
+    wi++;
+  }
+});
+
+/* ============ OVERVIEW ============ */
+(function(){
+  // mini board
+  const mb=document.getElementById('ov-board');
+  let h='<div class="miniboard"><div class="mb-row mb-head"><div>Firm</div>'+DOC_SHORT.map(d=>'<div style="text-align:center">'+d+'</div>').join('')+'</div>';
+  COMPANIES.forEach(c=>{
+    h+='<div class="mb-row"><div class="mb-co"><span class="lav '+c.av+'" style="width:28px;height:28px;border-radius:8px;font-size:11px">'+initials(c.name)+'</span>'+c.name.split(' ')[0]+'</div>'+
+      c.docs.map(s=>'<div class="mb-dot '+(s==='ok'?'ok':s==='warn'?'warn':s==='bad'?'bad':'na')+'" data-tip="'+docTip(s)+'"></div>').join('')+'</div>';
+  });
+  h+='</div>';
+  mb.innerHTML=h;
+
+  // on site now (first 6)
+  const on=WORKERS.filter(w=>w.onsite).slice(0,6);
+  document.getElementById('ov-onsite').innerHTML=on.map(w=>
+    '<div class="mini-row"><span class="lav '+w.av+'">'+initials(w.name)+'</span>'+
+    '<div class="mr-main"><b>'+w.name+'</b><small>'+w.co.split(' ')[0]+' · '+w.site+'</small></div>'+
+    '<div class="mr-side"><b>'+w.since+'</b>signed in</div></div>').join('');
+
+  // expiring soon
+  const exp=[];
+  COMPANIES.forEach(c=>c.docs.forEach((s,i)=>{ if(s==='warn')exp.push({co:c.name,av:c.av,doc:DOCS[i],date:c.exp[i],kind:'expiring'}); if(s==='bad')exp.push({co:c.name,av:c.av,doc:DOCS[i],date:c.exp[i],kind:'lapsed'}); }));
+  document.getElementById('ov-expiring').innerHTML=exp.slice(0,7).map(e=>
+    '<div class="mini-row"><span class="lav '+e.av+'">'+initials(e.co)+'</span>'+
+    '<div class="mr-main"><b>'+e.doc+'</b><small>'+e.co+'</small></div>'+
+    '<div class="mr-side"><span class="st '+(e.kind==='lapsed'?'st-red':'st-gold')+'"><span class="sdot"></span>'+(e.kind==='lapsed'?'Lapsed':e.date)+'</span></div></div>').join('');
+
+  document.getElementById('ov-view-board').addEventListener('click',()=>show('compliance'));
+  document.getElementById('ov-board-link').addEventListener('click',()=>show('compliance'));
+  document.getElementById('ov-add-co').addEventListener('click',()=>{show('companies');toast('Onboarding wizard would open here');});
+  if(window._axxBindTips)window._axxBindTips();
+})();
+
+function docTip(s){return s==='ok'?'Valid':s==='warn'?'Expiring within 30 days':s==='bad'?'Lapsed — blocking access':'Not applicable';}
+function initials(n){return n.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();}
+
+/* ============ COMPANIES ============ */
+(function(){
+  const tradeSel=document.getElementById('co-trade');
+  [...new Set(COMPANIES.map(c=>c.trade))].forEach(t=>{const o=document.createElement('option');o.textContent=t;tradeSel.appendChild(o);});
+  const list=document.getElementById('co-list'), count=document.getElementById('co-count');
+  function render(){
+    const q=(document.getElementById('co-search').value||'').toLowerCase();
+    const tr=tradeSel.value, st=document.getElementById('co-status').value;
+    const f=COMPANIES.filter(c=>(!q||(c.name+c.trade).toLowerCase().includes(q))&&(!tr||c.trade===tr)&&(!st||standing(c)===st));
+    count.innerHTML='<b>'+f.length+'</b> firms · '+COMPANIES.filter(c=>standing(c)==='Lapsed').length+' blocking access · '+COMPANIES.filter(c=>standing(c)==='Expiring').length+' expiring soon';
+    list.innerHTML=f.map(c=>{const s=standing(c);
+      return '<div class="lrow"><div class="lav '+c.av+'">'+initials(c.name)+'</div>'+
+      '<div class="lb"><div class="lt">'+c.name+'</div><div class="ld">'+c.trade+' · partner since '+c.since+'</div></div>'+
+      '<div class="lcol lmeta" style="min-width:120px"><b style="font-size:14px;color:var(--ink)">'+c.workers+'</b> workers<br><small style="color:var(--muted)">'+c.onsite+' on site</small></div>'+
+      '<div class="lcol" style="min-width:160px;text-align:right"><span class="st '+standSt(s)+'"><span class="sdot"></span>'+s+'</span></div>'+
+      '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>';
+    }).join('');
+  }
+  document.getElementById('co-search').addEventListener('input',render);
+  [tradeSel,document.getElementById('co-status')].forEach(e=>e.addEventListener('change',render));
+  render();
+})();
+
+/* ============ WORKERS ============ */
+(function(){
+  const coSel=document.getElementById('wk-co');
+  COMPANIES.forEach(c=>{const o=document.createElement('option');o.textContent=c.name;coSel.appendChild(o);});
+  const list=document.getElementById('wk-list'), count=document.getElementById('wk-count');
+  function accSt(a){return a==='Active'?'st-green':a==='Pending'?'st-gold':'st-red';}
+  function render(){
+    const q=(document.getElementById('wk-search').value||'').toLowerCase();
+    const co=coSel.value, st=document.getElementById('wk-status').value;
+    const f=WORKERS.filter(w=>(!q||(w.name+w.co+w.site).toLowerCase().includes(q))&&(!co||w.co===co)&&(!st||w.access===st));
+    count.innerHTML='<b>'+f.length+'</b> workers · '+WORKERS.filter(w=>w.access==='Active').length+' active · '+WORKERS.filter(w=>w.access==='Suspended').length+' suspended';
+    list.innerHTML=f.slice(0,60).map(w=>
+      '<div class="lrow"><div class="lav '+w.av+'">'+initials(w.name)+'</div>'+
+      '<div class="lb"><div class="lt">'+w.name+(w.onsite?' <span class="st st-green" style="margin-left:6px;font-size:10px;padding:2px 8px"><span class="sdot"></span>on site</span>':'')+'</div><div class="ld">'+w.co+' · '+w.site+'</div></div>'+
+      '<div class="lcol lmeta" style="min-width:150px">'+(w.why?'<small style="color:var(--muted)">'+w.why+'</small>':'<small style="color:var(--muted)">Cleared</small>')+'</div>'+
+      '<div class="lcol" style="min-width:130px;text-align:right"><span class="st '+accSt(w.access)+'"><span class="sdot"></span>'+w.access+'</span></div>'+
+      '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>').join('')
+      +(f.length>60?'<div class="count-line" style="padding:14px 18px;margin:0">Showing first 60 of '+f.length+'.</div>':'');
+  }
+  document.getElementById('wk-search').addEventListener('input',render);
+  [coSel,document.getElementById('wk-status')].forEach(e=>e.addEventListener('change',render));
+  render();
+})();
+
+/* ============ COMPLIANCE BOARD ============ */
+(function(){
+  const board=document.getElementById('board');
+  let h='<div class="brow bhead"><div class="bcell bco">Company</div>'+DOCS.map(d=>'<div class="bcell bdoc">'+d+'</div>').join('')+'</div>';
+  COMPANIES.forEach(c=>{const lapsed=c.docs.includes('bad');
+    h+='<div class="brow'+(lapsed?' lapsed':'')+'"><div class="bcell bco"><div class="bco-name"><span class="av lav '+c.av+'">'+initials(c.name)+'</span><span><b>'+c.name+'</b><small>'+c.trade+'</small></span></div></div>'+
+      c.docs.map((s,i)=>{
+        const cls=s==='ok'?'cp-ok':s==='warn'?'cp-warn':s==='bad'?'cp-bad':'cp-na';
+        const lbl=s==='ok'?'Valid':s==='warn'?'Expiring':s==='bad'?'Lapsed':'N/A';
+        const tip=s==='na'?'Not required for this trade':(s==='bad'?'Lapsed — blocking all workers':'Renews '+c.exp[i]);
+        return '<div class="bcell bdoc"><span class="cellpill '+cls+'" data-tip="'+tip+'"><span class="d"></span>'+lbl+'</span></div>';
+      }).join('')+'</div>';
+  });
+  board.innerHTML=h;
+  document.getElementById('board-legend').innerHTML=
+    '<div class="lg"><span class="d" style="background:var(--green)"></span>Valid</div>'+
+    '<div class="lg"><span class="d" style="background:var(--gold)"></span>Expiring within 30 days</div>'+
+    '<div class="lg"><span class="d" style="background:var(--red)"></span>Lapsed — access blocked</div>'+
+    '<div class="lg"><span class="d" style="background:var(--faint)"></span>Not applicable to trade</div>';
+  document.getElementById('cb-export').addEventListener('click',()=>toast('Evidence pack (PDF) would download'));
+  if(window._axxBindTips)window._axxBindTips();
+})();
+
+/* ============ INDUCTIONS ============ */
+(function(){
+  const IND=[
+    {site:'Brussels HQ',total:42,valid:38,expiring:3,lapsed:1,renew:'Annual',hazards:'Data centre, lab chemicals'},
+    {site:'Antwerp Logistics',total:24,valid:22,expiring:1,lapsed:1,renew:'Annual',hazards:'Forklift traffic, loading bays'},
+    {site:'Amsterdam Office',total:15,valid:15,expiring:0,lapsed:0,renew:'Annual',hazards:'Standard office'},
+    {site:'Munich Hub',total:12,valid:11,expiring:1,lapsed:0,renew:'Annual',hazards:'Plant room, rooftop'},
+    {site:'Paris Office',total:8,valid:8,expiring:0,lapsed:0,renew:'Annual',hazards:'Standard office'},
+    {site:'London Bridge',total:4,valid:3,expiring:0,lapsed:1,renew:'Annual',hazards:'Riverside access, lift shaft'}
+  ];
+  document.getElementById('ind-cards').innerHTML=IND.map(s=>{
+    const pct=Math.round(s.valid/s.total*100);
+    return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px">'+
+      '<div><div style="font-size:15px;font-weight:650;color:var(--ink)">'+s.site+'</div><div style="font-size:12px;color:var(--muted);margin-top:2px">'+s.renew+' renewal · '+s.total+' inducted</div></div>'+
+      '<span class="st '+(s.lapsed?'st-red':s.expiring?'st-gold':'st-green')+'"><span class="sdot"></span>'+pct+'% valid</span></div>'+
+      '<div style="height:8px;border-radius:5px;background:var(--soft);overflow:hidden;display:flex;margin-bottom:12px">'+
+        '<span style="width:'+(s.valid/s.total*100)+'%;background:var(--green)"></span>'+
+        '<span style="width:'+(s.expiring/s.total*100)+'%;background:var(--gold)"></span>'+
+        '<span style="width:'+(s.lapsed/s.total*100)+'%;background:var(--red)"></span></div>'+
+      '<div style="display:flex;gap:16px;font-size:12px;color:var(--muted)"><span>'+s.valid+' valid</span>'+(s.expiring?'<span style="color:var(--gold)">'+s.expiring+' expiring</span>':'')+(s.lapsed?'<span style="color:var(--red)">'+s.lapsed+' lapsed</span>':'')+'</div>'+
+      '<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)"><b style="color:var(--ink);font-weight:600">Key hazards · </b>'+s.hazards+'</div></div>';
+  }).join('');
+})();
+
+/* ============ ON SITE NOW ============ */
+(function(){
+  const siteSel=document.getElementById('os-site');
+  const onWorkers=WORKERS.filter(w=>w.onsite);
+  [...new Set(onWorkers.map(w=>w.site))].forEach(s=>{const o=document.createElement('option');o.textContent=s;siteSel.appendChild(o);});
+  const list=document.getElementById('os-list'), count=document.getElementById('os-count');
+  function render(){
+    const q=(document.getElementById('os-search').value||'').toLowerCase();
+    const si=siteSel.value;
+    const f=onWorkers.filter(w=>(!q||(w.name+w.co).toLowerCase().includes(q))&&(!si||w.site===si));
+    const bySite={}; f.forEach(w=>{(bySite[w.site]=bySite[w.site]||[]).push(w);});
+    count.innerHTML='<b>'+f.length+'</b> on site across '+Object.keys(bySite).length+' locations · all compliance-cleared';
+    list.innerHTML=f.map(w=>
+      '<div class="lrow"><div class="lav '+w.av+'">'+initials(w.name)+'</div>'+
+      '<div class="lb"><div class="lt">'+w.name+'</div><div class="ld">'+w.co+' · '+w.trade+'</div></div>'+
+      '<div class="lcol lmeta" style="min-width:150px"><b style="color:var(--ink)">'+w.site+'</b></div>'+
+      '<div class="lcol" style="min-width:120px;text-align:right"><span class="st st-green"><span class="sdot"></span>since '+w.since+'</span></div>'+
+      '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>').join('');
+  }
+  document.getElementById('os-search').addEventListener('input',render);
+  siteSel.addEventListener('change',render);
+  document.getElementById('os-roll').addEventListener('click',()=>toast('Evacuation roll-call (PDF) generated for '+onWorkers.length+' on site'));
+  render();
+})();
+
+</script>
+</body>
+</html>

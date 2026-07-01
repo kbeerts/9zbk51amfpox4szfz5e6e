@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axxession · Access Management Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#42464D; --accent:#275788; --deep:#1D4268; --switch:#13283f; --switch-hi:#1d3a5a;
+  --blue-soft:#EEF3F8; --soft:#F4F5F6; --line:#E2E4E8; --muted:#787C84; --white:#FFF; --faint:#9AA0A8;
+  --green:#006600; --gold:#CC9900; --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:'Montserrat',system-ui,sans-serif;background:var(--switch);color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
+.platform{display:grid;grid-template-columns:78px 1fr;height:100vh;width:100vw}
+
+/* ===== Module switcher rail ===== */
+.switch{background:var(--switch);display:flex;flex-direction:column;align-items:center;padding:14px 0 12px;gap:2px;overflow-y:auto;overflow-x:hidden}
+.switch::-webkit-scrollbar{width:0}
+.sw-logo{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none;transition:.18s;margin-bottom:8px}
+.sw-logo svg{width:30px;height:30px}
+.sw-search{width:46px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.6);background:var(--switch-hi);border:none;cursor:pointer;flex:none;margin-bottom:14px;transition:.16s;font-family:inherit}
+.sw-search:hover{background:#26466b;color:#fff}
+.sw-search svg{width:19px;height:19px;stroke-width:2}
+
+.sw-group{font-size:8.5px;font-weight:700;letter-spacing:.08em;color:rgba(255,255,255,.32);text-transform:uppercase;margin:12px 0 5px}
+
+.sw-item{width:60px;padding:9px 0 7px;border-radius:13px;display:flex;flex-direction:column;align-items:center;gap:5px;color:rgba(255,255,255,.62);cursor:pointer;transition:.16s;position:relative;flex:none;border:none;background:none;font-family:inherit}
+.sw-item:hover{background:var(--switch-hi);color:#fff}
+.sw-item svg{width:23px;height:23px;stroke-width:1.7;transition:.16s}
+.sw-item .sw-lbl{font-size:9px;font-weight:600;letter-spacing:.01em;text-align:center;line-height:1.15;max-width:62px}
+.sw-item .sw-bar{position:absolute;left:-9px;top:50%;transform:translateY(-50%) scaleY(0);width:3.5px;height:30px;border-radius:0 4px 4px 0;background:#6da4dd;transition:.18s}
+.sw-item.active{background:var(--switch-hi);color:#fff}
+.sw-item.active .sw-bar{transform:translateY(-50%) scaleY(1)}
+.sw-item.active svg{color:#9fc4ea}
+.sw-count{position:absolute;top:5px;right:7px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:var(--gold);color:#3a2c00;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
+.sw-count.alert{background:#cf4747;color:#fff}
+
+.sw-spacer{flex:1}
+.sw-me{width:42px;height:42px;border-radius:12px;background:var(--switch-hi);display:flex;align-items:center;justify-content:center;color:#bcd2ea;font-size:13px;font-weight:700;cursor:pointer;flex:none;margin-top:8px;transition:.16s}
+.sw-me:hover{background:#26466b;color:#fff}
+
+/* tooltip */
+.sw-tip{position:fixed;background:#0b1b2c;color:#fff;border-radius:10px;padding:9px 13px;z-index:999;pointer-events:none;opacity:0;transform:translateX(-6px);transition:.14s;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:230px}
+.sw-tip.show{opacity:1;transform:translateX(0)}
+.sw-tip b{display:block;font-size:12.5px;font-weight:650;margin-bottom:2px}
+.sw-tip span{display:block;font-size:11px;color:rgba(255,255,255,.6);line-height:1.4}
+.sw-tip::before{content:"";position:absolute;left:-5px;top:50%;transform:translateY(-50%) rotate(45deg);width:10px;height:10px;background:#0b1b2c}
+
+/* ===== Stage ===== */
+.stage{position:relative;background:var(--soft);border-radius:0;overflow:hidden}
+.frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;opacity:0;transition:opacity .25s}
+.frame.ready{opacity:1}
+.loader{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--soft);z-index:2;transition:opacity .25s}
+.loader.hide{opacity:0;pointer-events:none}
+.spin{width:38px;height:38px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loader .lt{font-size:13px;color:var(--muted);font-weight:500}
+.loader .lt b{color:var(--ink);font-weight:650}
+
+/* ===== Launcher overlay ===== */
+.scrim{position:fixed;inset:0;background:rgba(11,27,44,.55);backdrop-filter:blur(4px);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding-top:11vh;opacity:0;pointer-events:none;transition:.18s}
+.scrim.open{opacity:1;pointer-events:auto}
+.launcher{width:min(560px,92vw);background:#fff;border-radius:18px;box-shadow:0 30px 90px rgba(0,0,0,.4);overflow:hidden;transform:translateY(-10px) scale(.98);transition:.18s}
+.scrim.open .launcher{transform:none}
+.lc-search{display:flex;align-items:center;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line)}
+.lc-search svg{width:20px;height:20px;color:var(--muted);flex:none}
+.lc-search input{flex:1;border:0;outline:0;font-family:inherit;font-size:16px;color:var(--ink);font-weight:500;background:none}
+.lc-search input::placeholder{color:var(--faint)}
+.lc-esc{font-size:10px;font-weight:700;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:3px 7px}
+.lc-list{max-height:54vh;overflow-y:auto;padding:8px}
+.lc-sec{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:10px 12px 5px}
+.lc-item{display:flex;align-items:center;gap:13px;padding:11px 12px;border-radius:11px;cursor:pointer;transition:.1s}
+.lc-item.sel,.lc-item:hover{background:var(--blue-soft)}
+.lc-ic{width:38px;height:38px;border-radius:10px;background:var(--deep);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.lc-ic svg{width:20px;height:20px;stroke-width:1.7}
+.lc-tx{flex:1;min-width:0}
+.lc-tx b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+.lc-tx span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-go{font-size:11px;color:var(--faint);font-weight:600;opacity:0;flex:none}
+.lc-item.sel .lc-go{opacity:1}
+.lc-foot{display:flex;gap:16px;padding:11px 18px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.lc-foot kbd{font-family:inherit;font-weight:700;background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-right:4px}
+.lc-empty{padding:34px;text-align:center;color:var(--faint);font-size:13px}
+
+@media(max-width:640px){
+  .platform{grid-template-columns:66px 1fr}
+  .sw-item{width:54px}
+}
+</style>
+</head>
+<body>
+<div class="platform">
+  <nav class="switch" id="switch">
+    <div class="sw-logo" id="logo">
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="16.5" stroke-width="1.4"/><circle cx="20" cy="20" r="11.5" stroke-width="2"/><circle cx="20" cy="20" r="6.5" stroke-width="2.4"/><circle cx="20" cy="20" r="2" fill="currentColor" stroke="none"/></svg>
+    </div>
+    <button class="sw-search" id="open-cmd" aria-label="Search and jump to a module">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    </button>
+    <div id="sw-items"></div>
+    <div class="sw-spacer"></div>
+    <div class="sw-me" id="sw-me" title="L. De Witte · Platform Administrator">LD</div>
+  </nav>
+  <div class="stage">
+    <div class="loader" id="loader"><div class="spin"></div><div class="lt">Loading <b id="load-name">module</b>…</div></div>
+    <iframe class="frame" id="frame" title="Axxession module"></iframe>
+  </div>
+</div>
+
+<div class="sw-tip" id="tip"></div>
+
+<div class="scrim" id="scrim">
+  <div class="launcher" id="launcher">
+    <div class="lc-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="lc-input" placeholder="Jump to a module…" autocomplete="off">
+      <span class="lc-esc">ESC</span>
+    </div>
+    <div class="lc-list" id="lc-list"></div>
+    <div class="lc-foot"><span><kbd>↑↓</kbd>navigate</span><span><kbd>↵</kbd>open</span><span><kbd>⌘K</kbd>anywhere</span></div>
+  </div>
+</div>
+
+<script>
+const MODULES=[
+  {id:'lifecycle',label:'Lifecycle',name:'Identity Lifecycle',group:'OPERATE',file:'axxession-lifecycle_management.html',
+   desc:'Onboard, move and off-board the people in your buildings.',
+   icon:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>'},
+  {id:'credentials',label:'Credentials',name:'Credential Management',group:'OPERATE',file:'axxession-credential-management.html',
+   desc:'Issue, revoke and audit cards, mobile and biometric credentials.',
+   icon:'<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>'},
+  {id:'visitors',label:'Visitors',name:'Visitor Management',group:'OPERATE',file:'axxession-visitor-mockup.html',
+   desc:'Invite, pre-register and check in guests across reception.',
+   icon:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 14l2 2 3-3"/>'},
+  {id:'contractors',label:'Contractors',name:'Contractor Management',group:'OPERATE',file:'axxession-contractors.html',count:'4',alert:true,
+   desc:'Track firms, workers, compliance documents and who is on site.',
+   icon:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/>'},
+  {id:'estate',label:'Facilities',name:'Physical Setup',group:'CONFIGURE',file:'axxession-physical-setup.html',
+   desc:'Countries, sites, zones, check-in points, rooms, doors and readers.',
+   icon:'<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 9h.01M12 9h.01M15 9h.01M9 13h.01M12 13h.01M15 13h.01"/>'},
+  {id:'users',label:'Users & Roles',name:'Users & Roles',group:'CONFIGURE',file:'axxession-users-roles.html',
+   desc:'Operators who run the platform and exactly what each can do.',
+   icon:'<path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/><path d="M9 12l2 2 4-4"/>'},
+  {id:'settings',label:'Settings',name:'Settings',group:'CONFIGURE',file:'axxession-settings.html',
+   desc:'Workspace, branding, integrations, security and data retention.',
+   icon:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8M4.6 9a1.6 1.6 0 0 0-.3-1.8M2 12h2M20 12h2M12 2v2M12 20v2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>'}
+];
+
+const frame=document.getElementById('frame'), loader=document.getElementById('loader'), loadName=document.getElementById('load-name');
+const swItems=document.getElementById('sw-items');
+let current=null;
+
+/* build switcher */
+(function(){
+  let html='', lastGroup='';
+  MODULES.forEach(m=>{
+    if(m.group!==lastGroup){html+='<div class="sw-group">'+m.group+'</div>';lastGroup=m.group;}
+    html+='<button class="sw-item" data-id="'+m.id+'">'+
+      '<span class="sw-bar"></span>'+
+      (m.count?'<span class="sw-count'+(m.alert?' alert':'')+'">'+m.count+'</span>':'')+
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">'+m.icon+'</svg>'+
+      '<span class="sw-lbl">'+m.label+'</span></button>';
+  });
+  swItems.innerHTML=html;
+  swItems.querySelectorAll('.sw-item').forEach(el=>{
+    el.addEventListener('click',()=>go(el.dataset.id));
+    el.addEventListener('mouseenter',e=>showTip(el));
+    el.addEventListener('mouseleave',hideTip);
+  });
+})();
+
+/* tooltip */
+const tip=document.getElementById('tip');
+function showTip(el){
+  const m=MODULES.find(x=>x.id===el.dataset.id); if(!m)return;
+  tip.innerHTML='<b>'+m.name+'</b><span>'+m.desc+'</span>';
+  const r=el.getBoundingClientRect();
+  tip.style.left=(r.right+14)+'px';
+  tip.style.top=(r.top+r.height/2)+'px';
+  tip.style.transform='translateY(-50%)';
+  requestAnimationFrame(()=>{tip.classList.add('show');tip.style.transform='translateY(-50%)';});
+}
+function hideTip(){tip.classList.remove('show');}
+
+/* navigation */
+function go(id,push){
+  const m=MODULES.find(x=>x.id===id); if(!m||id===current)return;
+  current=id;
+  swItems.querySelectorAll('.sw-item').forEach(el=>el.classList.toggle('active',el.dataset.id===id));
+  loadName.textContent=m.name;
+  loader.classList.remove('hide');
+  frame.classList.remove('ready');
+  frame.src=m.file;
+  document.title='Axxession · '+m.name;
+  try{localStorage.setItem('axx-last',id);}catch(e){}
+  if(push!==false && location.hash!=='#/'+id) location.hash='/'+id;
+  closeLauncher();
+}
+frame.addEventListener('load',()=>{
+  if(!frame.src)return;
+  loader.classList.add('hide');
+  frame.classList.add('ready');
+});
+
+/* ===== Launcher ===== */
+const scrim=document.getElementById('scrim'), lcInput=document.getElementById('lc-input'), lcList=document.getElementById('lc-list');
+let sel=0, filtered=[];
+function openLauncher(){scrim.classList.add('open');lcInput.value='';renderLauncher('');setTimeout(()=>lcInput.focus(),40);}
+function closeLauncher(){scrim.classList.remove('open');}
+function renderLauncher(q){
+  q=q.toLowerCase().trim();
+  filtered=MODULES.filter(m=>!q||(m.name+m.label+m.desc+m.group).toLowerCase().includes(q));
+  sel=0;
+  if(!filtered.length){lcList.innerHTML='<div class="lc-empty">No module matches “'+q+'”.</div>';return;}
+  let html='',lastG='';
+  filtered.forEach((m,i)=>{
+    if(m.group!==lastG){html+='<div class="lc-sec">'+m.group+'</div>';lastG=m.group;}
+    html+='<div class="lc-item'+(i===sel?' sel':'')+'" data-id="'+m.id+'" data-i="'+i+'">'+
+      '<span class="lc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">'+m.icon+'</svg></span>'+
+      '<span class="lc-tx"><b>'+m.name+'</b><span>'+m.desc+'</span></span>'+
+      '<span class="lc-go">Open ↵</span></div>';
+  });
+  lcList.innerHTML=html;
+  lcList.querySelectorAll('.lc-item').forEach(el=>{
+    el.addEventListener('click',()=>go(el.dataset.id));
+    el.addEventListener('mousemove',()=>{sel=+el.dataset.i;markSel();});
+  });
+}
+function markSel(){lcList.querySelectorAll('.lc-item').forEach(el=>el.classList.toggle('sel',+el.dataset.i===sel));
+  const s=lcList.querySelector('.lc-item.sel'); if(s)s.scrollIntoView({block:'nearest'});}
+lcInput.addEventListener('input',e=>renderLauncher(e.target.value));
+lcInput.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(sel+1,filtered.length-1);markSel();}
+  else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(sel-1,0);markSel();}
+  else if(e.key==='Enter'){e.preventDefault();if(filtered[sel])go(filtered[sel].id);}
+  else if(e.key==='Escape'){closeLauncher();}
+});
+document.getElementById('logo').addEventListener('click',openLauncher);
+const cmdBtn=document.getElementById('open-cmd');
+cmdBtn.addEventListener('click',openLauncher);
+cmdBtn.addEventListener('mouseenter',()=>{
+  tip.innerHTML='<b>Search &amp; jump</b><span>Find any module · press ⌘K anywhere</span>';
+  const r=cmdBtn.getBoundingClientRect();
+  tip.style.left=(r.right+14)+'px'; tip.style.top=(r.top+r.height/2)+'px'; tip.style.transform='translateY(-50%)';
+  requestAnimationFrame(()=>{tip.classList.add('show');tip.style.transform='translateY(-50%)';});
+});
+cmdBtn.addEventListener('mouseleave',hideTip);
+document.getElementById('sw-me').addEventListener('click',()=>go('users'));
+scrim.addEventListener('click',e=>{if(e.target===scrim)closeLauncher();});
+window.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();scrim.classList.contains('open')?closeLauncher():openLauncher();}
+});
+
+/* messages from modules (subview changes) — keep title in sync */
+window.addEventListener('message',e=>{
+  if(e.data&&e.data.type==='axx-subview'&&current){
+    const m=MODULES.find(x=>x.id===current);
+    if(m)document.title='Axxession · '+m.name;
+  }
+});
+
+/* routing / boot */
+function boot(){
+  let id=(location.hash.replace('#/','')||'').trim();
+  if(!MODULES.find(m=>m.id===id)){ try{id=localStorage.getItem('axx-last');}catch(e){} }
+  if(!MODULES.find(m=>m.id===id)) id='lifecycle';
+  go(id,false);
+}
+window.addEventListener('hashchange',()=>{
+  const id=location.hash.replace('#/','').trim();
+  if(MODULES.find(m=>m.id===id)&&id!==current)go(id,false);
+});
+boot();
+</script>
+</body>
+</html>

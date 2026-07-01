@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axxession · Users & Roles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#42464D; --accent:#275788; --deep:#1D4268;
+    --blue-soft:#EEF3F8; --soft:#F4F5F6; --line:#E2E4E8;
+    --muted:#787C84; --white:#FFFFFF; --faint:#9AA0A8;
+    --gold:#CC9900; --green:#006600; --red:#AA0000; --magenta:#990066;
+    --gold-soft:rgba(204,153,0,.12); --green-soft:rgba(0,102,0,.10);
+    --red-soft:rgba(170,0,0,.09); --magenta-soft:rgba(153,0,102,.09);
+    --accent-soft:rgba(39,87,136,.10);
+    --shadow:0 1px 2px rgba(66,70,77,.05), 0 4px 18px rgba(66,70,77,.05);
+    --shadow-sm:0 1px 2px rgba(66,70,77,.06);
+    --radius:14px;
+    --font:"Montserrat",-apple-system,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--font);background:var(--soft);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.5;overflow:hidden}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#D4D8DE;border-radius:20px;border:2px solid var(--soft)}
+  ::-webkit-scrollbar-track{background:transparent}
+  .data{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+
+  /* shell */
+  .app{display:grid;grid-template-columns:240px 1fr;height:100vh;transition:grid-template-columns .22s ease}
+  .rail{background:var(--deep);color:rgba(255,255,255,.72);display:flex;flex-direction:column;padding:22px 16px;overflow-y:auto}
+  .brand{display:flex;align-items:center;gap:11px;padding:4px 8px 24px}
+  .brand .mark{width:34px;height:34px;flex:none;color:#fff}
+  .brand b{font-size:18px;letter-spacing:1.5px;font-weight:700;color:#fff;display:block}
+  .brand span{display:block;font-size:9.5px;color:rgba(255,255,255,.5);letter-spacing:.18em;text-transform:uppercase;margin-top:2px;font-weight:600}
+  .nav-group{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.42);padding:18px 10px 8px;font-weight:700}
+  .nav-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.72);font-size:13.5px;font-weight:500;transition:.16s background,.16s color}
+  .nav-item svg{width:18px;height:18px;flex:none;stroke-width:1.7}
+  .nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+  .nav-item.active{background:rgba(255,255,255,.13);color:#fff;font-weight:600}
+  .nav-item .count{margin-left:auto;font-size:11px;font-weight:600;color:rgba(255,255,255,.55)}
+  .nav-item .count.alert{color:#fff;background:var(--gold);border-radius:20px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+  .fav-star{margin-left:auto;width:18px;height:18px;flex:none;color:rgba(255,255,255,.32);opacity:0;transition:.13s;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .fav-star svg{width:100%;height:100%}
+  .nav-item:hover .fav-star{opacity:1}
+  .nav-item.faved .fav-star{opacity:1;color:var(--gold)}
+  .nav-item.faved .fav-star svg{fill:var(--gold)}
+  .fav-star:hover{color:#fff}
+  .nav-item.faved .fav-star:hover{color:var(--gold)}
+  .nav-item .count + .fav-star{margin-left:8px}
+  .rail-foot{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)}
+  .me{display:flex;align-items:center;gap:11px;padding:8px}
+  .me .av{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+  .me small{display:block;color:rgba(255,255,255,.5);font-size:11px}
+  .me b{font-size:13px;font-weight:600;color:#fff}
+
+  /* main */
+  .main{display:flex;flex-direction:column;min-width:0;height:100vh}
+  .topbar{height:64px;flex:none;display:flex;align-items:center;gap:16px;padding:0 28px;border-bottom:1px solid var(--line);background:var(--white)}
+  .search{flex:1;max-width:560px;display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:var(--muted);transition:.15s border-color}
+  .search:hover{border-color:#D4D8DE}
+  .search svg{width:16px;height:16px;flex:none}
+  .search input{background:none;border:none;outline:none;color:var(--ink);font-family:inherit;font-size:13.5px;width:100%}
+  .search input::placeholder{color:var(--muted)}
+  .search kbd{font-size:10.5px;font-weight:600;background:var(--white);border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--muted)}
+  .env{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--muted);background:var(--white);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+  .env .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .top-btn{width:40px;height:40px;border-radius:10px;background:var(--white);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative;transition:.15s}
+  .top-btn:hover{color:var(--ink);border-color:#D4D8DE}
+  .top-btn svg{width:18px;height:18px}
+  .top-btn .badge{position:absolute;top:-5px;right:-5px;background:var(--gold);color:#fff;font-size:9.5px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--white)}
+  .favbar{display:flex;align-items:center;gap:14px;padding:9px 28px;background:var(--white);border-bottom:1px solid var(--line);flex:none;min-height:46px}
+  .fav-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);flex:none;display:flex;align-items:center;gap:6px}
+  .fav-label svg{width:12px;height:12px}
+  .fav-chips{display:flex;gap:8px;flex-wrap:wrap}
+  .fav-chip{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:6px 8px 6px 12px;cursor:pointer;transition:.13s}
+  .fav-chip:hover{background:var(--blue-soft);border-color:#D6E2EE}
+  .fav-chip svg.ci{width:15px;height:15px;flex:none;color:var(--accent);stroke-width:1.8}
+  .fav-chip .x{width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--faint);transition:.12s}
+  .fav-chip .x:hover{background:var(--line);color:var(--ink)}
+  .fav-chip .x svg{width:11px;height:11px;stroke-width:2.4}
+  .fav-hint{font-size:12px;color:var(--faint);font-weight:500}
+
+  .viewport{flex:1;overflow-y:auto;padding:30px 34px 64px}
+  .view{display:none;animation:rise .35s ease both}
+  .view.active{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:26px;flex-wrap:wrap}
+  .page-head .eyebrow{margin-bottom:9px}
+  .page-head h1{font-size:28px;font-weight:800;letter-spacing:-.4px;line-height:1.1}
+  .page-head p{color:var(--muted);font-size:13.5px;margin-top:8px;max-width:640px}
+  .head-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+  .btn{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:10px 15px;border-radius:10px;background:var(--white);border:1px solid var(--line);color:var(--ink);box-shadow:var(--shadow-sm);transition:.15s}
+  .btn:hover{border-color:#D4D8DE;background:var(--soft)}
+  .btn svg{width:15px;height:15px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(39,87,136,.22)}
+  .btn.primary:hover{background:var(--deep);border-color:var(--deep)}
+  .btn.ghost{background:none;box-shadow:none}
+  .btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.danger:hover{background:#8a0000}
+  .btn.sm{padding:7px 11px;font-size:12px}
+
+  /* metrics */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+  .metric{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:18px 19px;position:relative;box-shadow:var(--shadow)}
+  .metric .ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+  .metric .ico svg{width:18px;height:18px;stroke-width:1.8}
+  .metric .v{font-size:29px;font-weight:800;line-height:1;letter-spacing:-.8px}
+  .metric .k{font-size:12px;color:var(--muted);margin-top:7px;font-weight:500}
+  .metric .delta{position:absolute;top:19px;right:19px;font-size:11px;font-weight:600}
+  .delta.good{color:var(--green)} .delta.warn{color:var(--gold)} .delta.info{color:var(--accent)} .delta.bad{color:var(--red)}
+  .i-blue{background:var(--accent-soft);color:var(--accent)}
+  .i-green{background:var(--green-soft);color:var(--green)}
+  .i-gold{background:var(--gold-soft);color:#9a7400}
+  .i-red{background:var(--red-soft);color:var(--red)}
+  .i-mag{background:var(--magenta-soft);color:var(--magenta)}
+  .i-deep{background:var(--deep);color:#fff}
+
+  /* panels & columns */
+  .cols{display:grid;grid-template-columns:1.12fr 1fr;gap:20px;align-items:start}
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel-h{display:flex;align-items:center;justify-content:space-between;padding:17px 19px;border-bottom:1px solid var(--line)}
+  .panel-h h3{font-size:15px;font-weight:700}
+  .panel-h .link{font-size:12px;color:var(--accent);font-weight:600;cursor:pointer}
+  .panel-h .pill{font-size:11px;font-weight:600;background:var(--gold-soft);color:#9a7400;padding:4px 10px;border-radius:20px}
+  .panel-b{padding:8px}
+
+  .section-label{margin:32px 2px 14px}
+  .section-label .eyebrow{margin-bottom:7px}
+  .section-label h2{font-size:19px;font-weight:800;letter-spacing:-.3px}
+
+  /* generic toolbar */
+  .toolbar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .toolbar .search{flex:1;min-width:240px;max-width:none}
+  .fsel{font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:9px;padding:9px 11px;cursor:pointer;box-shadow:var(--shadow-sm)}
+  .fsel:focus{outline:none;border-color:var(--accent)}
+  .count-line{font-size:12.5px;color:var(--muted);font-weight:500;margin:0 2px 14px}
+  .count-line b{color:var(--ink);font-weight:700}
+
+  /* generic list */
+  .list{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .lrow{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+  .lrow:last-child{border-bottom:none}
+  .lrow:hover{background:var(--soft)}
+  .lrow .lav{width:38px;height:38px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;letter-spacing:.02em}
+  .lrow .lb{min-width:0;flex:1}
+  .lrow .lt{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lrow .ld{font-size:11.5px;color:var(--faint);font-weight:500;margin-top:2px}
+  .lrow .lmeta{font-size:12.5px;color:var(--muted);font-weight:500;white-space:nowrap}
+  .lrow .lmeta b{color:var(--ink);font-weight:700}
+  .lrow .lcol{flex:none;text-align:right}
+  .lrow .chev{width:18px;height:18px;color:var(--faint);flex:none}
+
+  .av-blue{background:var(--accent-soft);color:var(--accent)}
+  .av-green{background:var(--green-soft);color:var(--green)}
+  .av-gold{background:var(--gold-soft);color:#9a7400}
+  .av-red{background:var(--red-soft);color:var(--red)}
+  .av-mag{background:var(--magenta-soft);color:var(--magenta)}
+  .av-deep{background:var(--deep);color:#fff}
+
+  /* status pills */
+  .st{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:.02em;white-space:nowrap}
+  .st .sdot{width:7px;height:7px;border-radius:50%}
+  .st-green{background:var(--green-soft);color:var(--green)} .st-green .sdot{background:var(--green)}
+  .st-gold{background:var(--gold-soft);color:#9a7400} .st-gold .sdot{background:var(--gold)}
+  .st-red{background:var(--red-soft);color:var(--red)} .st-red .sdot{background:var(--red)}
+  .st-blue{background:var(--accent-soft);color:var(--accent)} .st-blue .sdot{background:var(--accent)}
+  .st-grey{background:var(--soft);color:var(--muted)} .st-grey .sdot{background:var(--faint)}
+  .st-mag{background:var(--magenta-soft);color:var(--magenta)} .st-mag .sdot{background:var(--magenta)}
+
+  .tag{font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:6px;white-space:nowrap}
+  .tag-blue{background:var(--accent-soft);color:var(--accent)} .tag-green{background:var(--green-soft);color:var(--green)} .tag-gold{background:var(--gold-soft);color:#9a7400} .tag-red{background:var(--red-soft);color:var(--red)} .tag-grey{background:var(--soft);color:var(--muted)} .tag-mag{background:var(--magenta-soft);color:var(--magenta)}
+
+  /* cards grid */
+  .cards{display:grid;gap:16px}
+  .cards.c2{grid-template-columns:repeat(2,1fr)}
+  .cards.c3{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;transition:.15s}
+  .card.click{cursor:pointer}
+  .card.click:hover{border-color:#CDD2D9;transform:translateY(-2px);box-shadow:0 6px 22px rgba(66,70,77,.09)}
+  .card .ch{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .card .ch .cico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none}
+  .card .ch .cico svg{width:20px;height:20px;stroke-width:1.7}
+  .card .ch .ct{font-size:14.5px;font-weight:700}
+  .card .ch .cs{font-size:11.5px;color:var(--faint);font-weight:500;margin-top:1px}
+
+  /* key-value */
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;align-items:baseline}
+  .kv dt{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  .kv dd{font-size:13px;font-weight:600;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+
+  /* form fields */
+  .sf{margin-bottom:16px}
+  .sf > label{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+  .sf input[type=text],.sf input[type=email],.sf input[type=number],.sf select,.sf textarea{width:100%;font-family:inherit;font-size:13.5px;font-weight:500;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:9px;padding:10px 12px;outline:none;transition:.15s}
+  .sf textarea{resize:vertical;min-height:78px;line-height:1.5}
+  .sf input:focus,.sf select:focus,.sf textarea:focus{border-color:var(--accent)}
+  .sf .hint{font-size:11.5px;color:var(--faint);font-weight:500;margin-top:6px}
+  .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  .segwrap{display:flex;flex-wrap:wrap;gap:6px}
+  .segchip{font-size:11.5px;font-weight:600;padding:7px 11px;border-radius:8px;background:var(--soft);border:1px solid var(--line);color:var(--muted);transition:.13s}
+  .segchip:hover{color:var(--ink);border-color:#D4D8DE}
+  .segchip.active{background:var(--accent-soft);border-color:rgba(39,87,136,.32);color:var(--accent)}
+  .swrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid var(--line)}
+  .swrow.first{border-top:none}
+  .swrow .swl{font-size:12.5px;font-weight:600}
+  .swrow .swl small{display:block;font-size:11px;color:var(--faint);font-weight:500;margin-top:2px;max-width:420px}
+  .toggle{width:42px;height:24px;border-radius:20px;background:var(--accent);position:relative;flex:none;transition:.2s;cursor:pointer}
+  .toggle::after{content:"";position:absolute;top:3px;left:21px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .toggle.off{background:#CDD2D9}.toggle.off::after{left:3px}
+
+  /* split detail */
+  .split{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start}
+
+  /* empty */
+  .empty{padding:54px 16px;text-align:center;color:var(--faint);font-weight:500}
+  .empty svg{width:40px;height:40px;margin-bottom:14px;color:#C7CDD4}
+  .empty b{display:block;color:var(--muted);font-size:14px;font-weight:700;margin-bottom:6px}
+
+  /* toast */
+  .toast-wrap{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:10000;display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:none}
+  .toast{display:flex;align-items:center;gap:11px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:12px 16px;border-radius:11px;box-shadow:0 12px 34px rgba(66,70,77,.30);opacity:0;transform:translateY(12px);transition:.24s ease;max-width:480px}
+  .toast.on{opacity:1;transform:none}
+  .toast .ti{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none;background:rgba(255,255,255,.16)}
+  .toast .ti svg{width:14px;height:14px}
+
+  /* tooltip */
+  .tip-bubble{position:fixed;z-index:9999;background:var(--ink);color:#fff;font:600 12px/1.35 var(--font);padding:8px 11px;border-radius:8px;max-width:240px;box-shadow:0 8px 24px rgba(66,70,77,.22);opacity:0;transform:translateY(-3px);transition:opacity .12s ease,transform .12s ease;pointer-events:none}
+  .tip-bubble.on{opacity:1;transform:none}
+
+  /* collapse */
+  .app.nav-collapsed{grid-template-columns:72px 1fr}
+  .app.nav-collapsed .brand b,.app.nav-collapsed .brand span,.app.nav-collapsed .nav-item span,
+  .app.nav-collapsed .nav-group,.app.nav-collapsed .me small,.app.nav-collapsed .me b,
+  .app.nav-collapsed .nav-item .count,.app.nav-collapsed .fav-star{display:none}
+  .app.nav-collapsed .nav-item{justify-content:center}
+  .app.nav-collapsed .brand{justify-content:center;padding-left:0;padding-right:0}
+  .app.nav-collapsed .me{justify-content:center}
+
+  @media(max-width:1180px){
+    .metrics{grid-template-columns:repeat(2,1fr)}
+    .cols,.split{grid-template-columns:1fr}
+    .cards.c3{grid-template-columns:repeat(2,1fr)}
+    .sgrid{grid-template-columns:1fr}
+  }
+  @media(max-width:920px){
+    .app{grid-template-columns:68px 1fr}
+    .brand b,.brand span,.nav-item span,.nav-group,.me small,.me b,.nav-item .count,.fav-star{display:none}
+    .nav-item{justify-content:center}
+    .cards.c2,.cards.c3{grid-template-columns:1fr}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Users & Roles specifics ===== */
+
+/* Permission matrix */
+.pm-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--white);box-shadow:var(--shadow-sm)}
+#matrix{display:table;border-collapse:collapse;width:100%;min-width:820px}
+.mrow{display:table-row}
+.mcell{display:table-cell;vertical-align:middle;border-bottom:1px solid var(--line);padding:11px 12px;font-size:13px}
+.mrow.mhead .mcell{background:var(--deep);color:#fff;position:sticky;top:0;z-index:2;border-bottom:0}
+.mcell.mcap{min-width:280px;border-right:1px solid var(--line);position:sticky;left:0;background:var(--white);z-index:1}
+.mrow.mhead .mcell.mcap{background:var(--deep);color:#fff}
+.mcell.mrole{text-align:center;width:108px}
+.mrow.mhead .mcell.mrole{font-size:11px;font-weight:700;letter-spacing:.02em;line-height:1.3}
+.mrole-sub{display:block;font-size:9.5px;font-weight:500;opacity:.7;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.mrow.modband .mcell{background:var(--blue-soft);font-weight:700;color:var(--deep);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:8px 12px;border-bottom:1px solid var(--line)}
+.mrow.modband .mcell.mcap{position:sticky;left:0;background:var(--blue-soft);z-index:1}
+.mcap b{font-weight:600;color:var(--ink);display:block;font-size:13px}
+.mcap small{color:var(--muted);font-size:11px}
+.mrow:hover .mcell:not(.modband){background:var(--soft)}
+.mrow:hover .mcell.mcap{background:var(--soft)}
+.perm{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px}
+.perm svg{width:16px;height:16px}
+.perm.full{background:var(--accent-soft);color:var(--accent)}
+.perm.view{background:var(--soft);color:var(--muted)}
+.perm.none{color:var(--line)}
+.pm-legend{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:16px;padding:0 4px}
+.pm-legend .lg{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted)}
+.pm-legend .lg .perm{width:26px;height:26px}
+
+/* Role bars (overview) */
+.rolebar{display:flex;align-items:center;gap:12px;padding:9px 4px}
+.rolebar .rb-name{width:140px;font-size:13px;font-weight:600;color:var(--ink);flex:none;display:flex;align-items:center;gap:8px}
+.rolebar .rb-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.rolebar .rb-track{flex:1;height:9px;border-radius:5px;background:var(--soft);overflow:hidden}
+.rolebar .rb-fill{height:100%;border-radius:5px}
+.rolebar .rb-n{width:30px;text-align:right;font-size:13px;font-weight:700;color:var(--ink);flex:none}
+
+/* Activity rows */
+.act-row{display:flex;align-items:flex-start;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.act-row:last-child{border-bottom:0}
+.act-ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none}
+.act-ic svg{width:16px;height:16px}
+.act-main{flex:1;min-width:0;font-size:13px;color:var(--ink);line-height:1.45}
+.act-main b{font-weight:600}
+.act-main .act-t{font-size:11.5px;color:var(--faint);margin-top:1px}
+
+/* Role definition cards */
+.role-card{display:flex;flex-direction:column}
+.role-top{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.role-badge{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.role-badge svg{width:20px;height:20px}
+.role-card h4{font-size:15px;font-weight:650;color:var(--ink);margin:0}
+.role-card .role-sys{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--faint)}
+.role-desc{font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:13px;flex:1}
+.role-foot{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.role-foot b{color:var(--ink);font-weight:650}
+
+/* SSO / policy cards */
+.sso-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.sso-logo{width:42px;height:42px;border-radius:11px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;flex:none;color:var(--accent)}
+.sso-logo svg{width:22px;height:22px}
+.kv2{display:flex;flex-direction:column;gap:10px}
+.kv2 .r{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.kv2 .r span:first-child{color:var(--muted)}
+.kv2 .r b{color:var(--ink);font-weight:600}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="16.5" stroke-width="1.4"/><circle cx="20" cy="20" r="11.5" stroke-width="2"/><circle cx="20" cy="20" r="6.5" stroke-width="2.4"/><circle cx="20" cy="20" r="2" fill="currentColor" stroke="none"/></svg>
+      <div><b>AXXESSION</b><span>Users &amp; Roles</span></div>
+    </div>
+    <nav>
+      <div class="nav-group">Access</div>
+      <button class="nav-item active" data-view="overview" data-tip="Who can operate Axxession and how" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg><span>Overview</span></button>
+      <button class="nav-item" data-view="operators" data-tip="People with sign-in access to the platform" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11"/></svg><span>Operators</span><span class="count">18</span></button>
+      <button class="nav-item" data-view="roles" data-tip="Named bundles of permissions" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/><circle cx="12" cy="11" r="2.4"/><path d="M12 13.4V17"/></svg><span>Roles</span><span class="count">6</span></button>
+
+      <div class="nav-group">Governance</div>
+      <button class="nav-item" data-view="permissions" data-tip="Exactly what each role can do, module by module" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Permissions</span></button>
+      <button class="nav-item" data-view="invites" data-tip="Outstanding invitations to join" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4h16v16H4z"/><path d="m4 6 8 6 8-6"/></svg><span>Invitations</span><span class="count alert">3</span></button>
+      <button class="nav-item" data-view="sessions" data-tip="Active sign-ins and single sign-on" data-tip-pos="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 20h8M12 18v2"/></svg><span>Sessions &amp; SSO</span></button>
+    </nav>
+    <div class="rail-foot">
+      <div class="me" data-tip="Signed in as Platform Administrator" data-tip-pos="right"><div class="av">LD</div><div><b>L. De Witte</b><small>Platform Administrator</small></div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="top-btn" id="nav-toggle" data-tip="Hide menu" data-tip-pos="bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <label class="search" data-tip="Find any operator or role"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input readonly placeholder="Find any operator or role…"><kbd>⌘K</kbd></label>
+      <div class="env" data-tip="Production environment · EU-West region" data-tip-pos="bottom"><span class="dot"></span> Production · EU-West</div>
+      <button class="top-btn" data-tip="3 invitations awaiting acceptance" data-tip-pos="bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge">3</span></button>
+    </header>
+    <div class="favbar"><span class="fav-label"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .6l3.7 7.4 8.2 1.2-5.9 5.8 1.4 8.2L12 18.9l-7.3 3.9 1.4-8.2L.1 9.2l8.2-1.2z"/></svg>Favourites</span><div class="fav-chips" id="fav-chips"></div><span class="fav-hint" id="fav-hint">Tap the ☆ on any menu item to pin it here</span></div>
+
+    <div class="viewport">
+
+      <!-- OVERVIEW -->
+      <section id="view-overview" class="view active">
+        <div class="page-head">
+          <div><div class="eyebrow">Users &amp; roles</div><h1>Who operates Axxession — and exactly what they can touch</h1><p>These are the people who run the system, not the people who walk through your doors. Every operator holds a role, every role is a precise bundle of permissions across the seven modules, and least-privilege is the default.</p></div>
+          <div class="head-actions"><button class="btn" id="ov-invite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Invite operator</button><button class="btn primary" id="ov-perms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Permission matrix</button></div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><div class="ico i-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="v data">18</div><div class="k">Operators · 15 active</div><div class="delta good">3 invited</div></div>
+          <div class="metric"><div class="ico i-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/></svg></div><div class="v data">6</div><div class="k">Roles in use</div></div>
+          <div class="metric"><div class="ico i-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 20h8"/></svg></div><div class="v data">94<span style="font-size:18px">%</span></div><div class="k">MFA enrolled</div><div class="delta warn">1 missing</div></div>
+          <div class="metric"><div class="ico i-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div><div class="v data">2</div><div class="k">Privileged roles</div><div class="delta info">Owner · Admin</div></div>
+        </div>
+
+        <div class="cols">
+          <div class="panel">
+            <div class="panel-h"><h3>Operators by role</h3><span class="link" id="ov-roles-link">Manage roles →</span></div>
+            <div class="panel-b" id="ov-rolebars"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h3>Recent access activity</h3><span class="pill" style="background:var(--green-soft);color:var(--green)">live</span></div>
+            <div class="panel-b" id="ov-activity"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OPERATORS -->
+      <section id="view-operators" class="view">
+        <div class="page-head"><div><div class="eyebrow">Operators</div><h1>People who can sign in</h1><p>Every account that can open the Axxession console. A suspended operator keeps their history but loses access instantly; deleting is reserved for true off-boarding.</p></div>
+          <div class="head-actions"><button class="btn primary" id="op-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Invite operator</button></div></div>
+        <div class="toolbar">
+          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="op-search" placeholder="Search operators…"></label>
+          <select class="fsel" id="op-role"><option value="">All roles</option></select>
+          <select class="fsel" id="op-status"><option value="">All statuses</option><option>Active</option><option>Invited</option><option>Suspended</option></select>
+        </div>
+        <div class="count-line" id="op-count"></div>
+        <div class="list" id="op-list"></div>
+      </section>
+
+      <!-- ROLES -->
+      <section id="view-roles" class="view">
+        <div class="page-head"><div><div class="eyebrow">Roles</div><h1>Permission bundles, not job titles</h1><p>A role is a reusable set of capabilities. Assign one to an operator and they inherit exactly those powers — change the role once and everyone holding it updates together. Built-in roles can't be deleted; clone one to customise.</p></div>
+          <div class="head-actions"><button class="btn primary" id="role-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 5v14M5 12h14"/></svg>Create role</button></div></div>
+        <div class="cards c3" id="role-cards"></div>
+      </section>
+
+      <!-- PERMISSIONS -->
+      <section id="view-permissions" class="view">
+        <div class="page-head"><div><div class="eyebrow">Permission matrix</div><h1>Every role, every capability, across all seven modules</h1><p>The single source of truth for who can do what. Full means create and edit; view is read-only; a dash means no access at all. This is the exact contract enforced the moment an operator clicks.</p></div>
+          <div class="head-actions"><button class="btn" id="pm-export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Export matrix</button></div></div>
+        <div class="pm-legend" id="pm-legend"></div>
+        <div class="pm-wrap"><div id="matrix"></div></div>
+      </section>
+
+      <!-- INVITATIONS -->
+      <section id="view-invites" class="view">
+        <div class="page-head"><div><div class="eyebrow">Invitations</div><h1>Pending invitations</h1><p>People invited to operate Axxession who haven't accepted yet. Invitations expire after seven days; the role is reserved but no access exists until they enrol and set up MFA.</p></div>
+          <div class="head-actions"><button class="btn primary" id="inv-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 5v14M5 12h14"/></svg>New invitation</button></div></div>
+        <div class="count-line" id="inv-count"></div>
+        <div class="list" id="inv-list"></div>
+      </section>
+
+      <!-- SESSIONS & SSO -->
+      <section id="view-sessions" class="view">
+        <div class="page-head"><div><div class="eyebrow">Sessions &amp; SSO</div><h1>Active sign-ins and identity provider</h1><p>See every live session and end any you don't recognise. Single sign-on lets operators authenticate through your corporate identity provider — when it's enforced, Axxession passwords are switched off entirely.</p></div>
+          <div class="head-actions"><button class="btn danger" id="se-revoke"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18.4 5.6 5.6 18.4M5.6 5.6l12.8 12.8"/></svg>Sign out all others</button></div></div>
+        <div class="cards c2" style="margin-bottom:22px">
+          <div class="card" id="sso-card"></div>
+          <div class="card" id="policy-card"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><h3>Active sessions</h3><span class="pill" id="se-pill"></span></div>
+          <div class="panel-b" style="padding:6px 0"><div class="list" id="se-list" style="border:0;box-shadow:none"></div></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+window.AXX_FAVS=['operators', 'permissions'];
+  /* ---- generic view switching (auto-derived from DOM) ---- */
+  const navItems=[...document.querySelectorAll('.nav-item[data-view]')];
+  const viewSections=[...document.querySelectorAll('.view')];
+  const views=viewSections.map(s=>s.id.replace('view-',''));
+  function show(view){
+    if(!views.includes(view))view=views[0];
+    viewSections.forEach(s=>s.classList.toggle('active',s.id==='view-'+view));
+    navItems.forEach(n=>n.classList.toggle('active',n.dataset.view===view));
+    const vp=document.querySelector('.viewport'); if(vp)vp.scrollTop=0;
+    try{parent.postMessage({type:'axx-subview',view:view},'*');}catch(e){}
+  }
+  navItems.forEach(n=>n.addEventListener('click',()=>show(n.dataset.view)));
+
+  /* ---- collapsible menu ---- */
+  (function(){
+    const t=document.getElementById('nav-toggle'); const app=document.querySelector('.app');
+    if(!t||!app)return;
+    t.addEventListener('click',()=>{const c=app.classList.toggle('nav-collapsed');t.setAttribute('data-tip',c?'Show menu':'Hide menu');});
+  })();
+
+  /* ---- favourites ---- */
+  (function(){
+    const bar=document.getElementById('fav-chips'), hint=document.getElementById('fav-hint');
+    if(!bar)return;
+    const items=[...document.querySelectorAll('.nav-item[data-view]')];
+    const starPath='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9 6.7 19.2l1-5.8L3.5 9.2l5.9-.9L12 3z"/></svg>';
+    function rebuild(){
+      const faved=items.filter(n=>n.classList.contains('faved'));
+      if(hint)hint.style.display=faved.length?'none':'';
+      bar.innerHTML='';
+      faved.forEach(n=>{
+        const view=n.dataset.view;
+        const labelEl=n.querySelector('span:not(.count):not(.fav-star)');
+        const label=labelEl?labelEl.textContent:'View';
+        const icon=n.querySelector('svg').cloneNode(true); icon.setAttribute('class','ci');
+        const chip=document.createElement('button'); chip.className='fav-chip';
+        chip.appendChild(icon);
+        const lab=document.createElement('span'); lab.textContent=label; chip.appendChild(lab);
+        const x=document.createElement('span'); x.className='x'; x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+        chip.appendChild(x);
+        chip.addEventListener('click',e=>{ if(e.target.closest('.x')){n.classList.remove('faved');rebuild();return;} if(view)show(view); });
+        bar.appendChild(chip);
+      });
+    }
+    items.forEach(n=>{
+      const star=document.createElement('span'); star.className='fav-star'; star.innerHTML=starPath;
+      star.addEventListener('click',e=>{e.stopPropagation();n.classList.toggle('faved');rebuild();});
+      n.appendChild(star);
+    });
+    (window.AXX_FAVS||[]).forEach(v=>{const it=items.find(n=>n.dataset.view===v);if(it)it.classList.add('faved');});
+    rebuild();
+  })();
+
+  /* ---- toast ---- */
+  let _toastWrap;
+  function toast(msg){
+    if(!_toastWrap){_toastWrap=document.createElement('div');_toastWrap.className='toast-wrap';document.body.appendChild(_toastWrap);}
+    const t=document.createElement('div');t.className='toast';
+    t.innerHTML='<span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l4 4L19 6"/></svg></span><span>'+msg+'</span>';
+    _toastWrap.appendChild(t);requestAnimationFrame(()=>t.classList.add('on'));
+    setTimeout(()=>{t.classList.remove('on');setTimeout(()=>t.remove(),260);},3600);
+  }
+  window.toast=toast;
+
+  /* ---- tooltips ---- */
+  (function(){
+    let tip=null;
+    function place(t){
+      const txt=t.getAttribute('data-tip'); if(!txt)return;
+      tip=document.createElement('div'); tip.className='tip-bubble'; tip.textContent=txt;
+      document.body.appendChild(tip);
+      const r=t.getBoundingClientRect(), tb=tip.getBoundingClientRect();
+      const pos=t.getAttribute('data-tip-pos')||'bottom';
+      let x,y;
+      if(pos==='right'){x=r.right+10;y=r.top+r.height/2-tb.height/2;}
+      else{x=r.left+r.width/2-tb.width/2;y=r.bottom+9;}
+      x=Math.max(8,Math.min(x,window.innerWidth-tb.width-8));
+      y=Math.max(8,Math.min(y,window.innerHeight-tb.height-8));
+      tip.style.left=x+'px'; tip.style.top=y+'px';
+      requestAnimationFrame(()=>tip&&tip.classList.add('on'));
+    }
+    function clear(){ if(tip){tip.remove();tip=null;} }
+    function bind(el){ el.addEventListener('mouseenter',()=>{clear();place(el);}); el.addEventListener('mouseleave',clear); el.addEventListener('click',clear); }
+    function bindAll(){document.querySelectorAll('[data-tip]').forEach(el=>{if(!el._tb){el._tb=1;bind(el);}});}
+    bindAll(); window._axxBindTips=bindAll;
+    window.addEventListener('scroll',clear,true);
+  })();
+
+  /* ---- generic toggles & segchips ---- */
+  document.querySelectorAll('.toggle').forEach(t=>t.addEventListener('click',()=>t.classList.toggle('off')));
+  document.querySelectorAll('[data-seg]').forEach(group=>{
+    group.querySelectorAll('.segchip').forEach(b=>b.addEventListener('click',()=>{
+      group.querySelectorAll('.segchip').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+    }));
+  });
+
+  /* ---- accept sub-view nav from shell launcher ---- */
+  window.addEventListener('message',e=>{ if(e.data&&e.data.type==='axx-goto-subview'&&e.data.view)show(e.data.view); });
+
+/* ============ USERS & ROLES DATA ============ */
+const ROLES=[
+  {id:'owner',name:'Owner',sys:true,av:'av-deep',n:1,desc:'Unrestricted control of the entire tenant, including billing, data residency and the ability to manage other administrators. Reserved for one or two people.',
+   icon:'<path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/>'},
+  {id:'admin',name:'Administrator',sys:true,av:'av-blue',n:2,desc:'Manages operators, roles, the estate and every operational module. Cannot change billing or rotate the root API keys — that stays with the Owner.',
+   icon:'<path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/><circle cx="12" cy="11" r="2.2"/>'},
+  {id:'security',name:'Security Manager',sys:true,av:'av-red',n:4,desc:'Runs day-to-day physical security: identities, credentials, contractor compliance and door hardware. Read-only on platform settings and operators.',
+   icon:'<path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/><path d="M9 12l2 2 4-4"/>'},
+  {id:'operator',name:'Operator',sys:true,av:'av-green',n:6,desc:'Front-line console use: issue and revoke credentials, manage visitors, and view the people they serve. The everyday workhorse role.',
+   icon:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/>'},
+  {id:'frontdesk',name:'Front Desk',sys:false,av:'av-gold',n:3,desc:'Reception-focused: register and check in visitors, see who is expected today. No access to credentials, estate or settings.',
+   icon:'<path d="M3 21h18M5 21V8h14v13M9 21v-5h6v5"/>'},
+  {id:'auditor',name:'Auditor',sys:false,av:'av-mag',n:2,desc:'Read-only across the whole platform for compliance and reporting. Can see everything, change nothing — the cleanest separation of duties.',
+   icon:'<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.3-4.3"/>'}
+];
+const ROLE_SHORT=['Owner','Admin','Security','Operator','Front Desk','Auditor'];
+
+const MATRIX=[
+  {mod:'Identity Lifecycle',caps:[
+    {c:'View identities',d:'See people and their access',p:['full','full','full','view','view','view']},
+    {c:'Create & edit identities',d:'Onboard, edit, off-board',p:['full','full','full','none','none','none']},
+    {c:'Approve access requests',d:'Grant or deny zone access',p:['full','full','full','none','none','none']}]},
+  {mod:'Credentials',caps:[
+    {c:'View credentials',d:'Cards, mobile, biometric',p:['full','full','full','full','view','view']},
+    {c:'Issue & revoke',d:'Print, enrol, kill a badge',p:['full','full','full','full','none','none']},
+    {c:'Manage card stock',d:'Inventory and encoders',p:['full','full','full','none','none','none']}]},
+  {mod:'Visitors',caps:[
+    {c:'View visitors',d:'Expected and on-site guests',p:['full','full','full','full','full','view']},
+    {c:'Manage invitations',d:'Invite, pre-register, host',p:['full','full','full','full','full','none']},
+    {c:'Reception check-in',d:'Sign visitors in and out',p:['full','full','full','full','full','none']}]},
+  {mod:'Contractors',caps:[
+    {c:'View contractors',d:'Firms, workers, who\u2019s on site',p:['full','full','full','full','view','view']},
+    {c:'Manage compliance',d:'Documents and inductions',p:['full','full','full','none','none','none']},
+    {c:'Block / unblock access',d:'Override a firm\u2019s standing',p:['full','full','full','none','none','none']}]},
+  {mod:'Estate',caps:[
+    {c:'View estate',d:'Countries, sites, zones',p:['full','full','full','view','view','view']},
+    {c:'Edit locations & zones',d:'Structure of the estate',p:['full','full','view','none','none','none']},
+    {c:'Manage doors & readers',d:'Hardware and controllers',p:['full','full','full','none','none','none']}]},
+  {mod:'Users & Roles',caps:[
+    {c:'View operators',d:'Who can sign in',p:['full','full','view','none','none','view']},
+    {c:'Manage operators & roles',d:'Invite, suspend, edit roles',p:['full','full','none','none','none','none']},
+    {c:'Manage SSO',d:'Identity provider config',p:['full','full','none','none','none','none']}]},
+  {mod:'Settings',caps:[
+    {c:'View settings',d:'Tenant configuration',p:['full','full','view','view','none','view']},
+    {c:'Edit tenant settings',d:'Branding, security, retention',p:['full','full','none','none','none','none']},
+    {c:'Integrations & API keys',d:'Connectors and secrets',p:['full','none','none','none','none','none']}]}
+];
+
+const FN=['Liesbeth','Marc','Sofie','Thomas','Karima','Pieter','Nadia','David','Elke','Yusuf','Greta','Tom','Anouk','Bram','Ines','Lukas','Femke','Olivier'];
+const LN=['De Witte','Janssens','Peeters','Maes','El Amrani','Claes','Hendriks','Bauer','Moreau','Vermeulen','Dubois','Smets','Willems','Lemmens','Geerts','Jacobs','Coppens','Renard'];
+const ROLE_BY_IDX=['owner','admin','admin','security','security','security','security','operator','operator','operator','operator','operator','operator','frontdesk','frontdesk','frontdesk','auditor','auditor'];
+const OPERATORS=[];
+ROLE_BY_IDX.forEach((rid,i)=>{
+  const r=ROLES.find(x=>x.id===rid);
+  const invited=(i===16||i===10||i===15);
+  const suspended=(i===12);
+  const mfa=!(i===15);
+  OPERATORS.push({id:'OP'+(100+i),name:FN[i]+' '+LN[i],email:(FN[i][0]+'.'+LN[i].replace(/[^a-z]/gi,'')).toLowerCase()+'@axxession.io',
+    role:r.name,roleId:rid,av:r.av,mfa,
+    status:invited?'Invited':suspended?'Suspended':'Active',
+    last:invited?'\u2014':suspended?'14 May 2026':['just now','12 min ago','1 h ago','3 h ago','today 08:14','yesterday','2 days ago'][i%7]});
+});
+
+function initials(n){return n.split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();}
+function permIcon(level){
+  if(level==='full')return '<span class="perm full" data-tip="Full — create &amp; edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l4 4 10-10"/></svg></span>';
+  if(level==='view')return '<span class="perm view" data-tip="View only — read access"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></span>';
+  return '<span class="perm none" data-tip="No access"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/></svg></span>';
+}
+
+/* ============ OVERVIEW ============ */
+(function(){
+  const colors={owner:'var(--deep)',admin:'var(--accent)',security:'var(--red)',operator:'var(--green)',frontdesk:'var(--gold)',auditor:'var(--magenta)'};
+  const max=Math.max(...ROLES.map(r=>r.n));
+  document.getElementById('ov-rolebars').innerHTML=ROLES.map(r=>
+    '<div class="rolebar"><div class="rb-name"><span class="rb-dot" style="background:'+colors[r.id]+'"></span>'+r.name+'</div>'+
+    '<div class="rb-track"><div class="rb-fill" style="width:'+(r.n/max*100)+'%;background:'+colors[r.id]+'"></div></div>'+
+    '<div class="rb-n">'+r.n+'</div></div>').join('');
+
+  const ACT=[
+    {ic:'i-green',t:'just now',h:'<b>Sofie Peeters</b> issued a mobile credential to <b>J. Hermans</b>'},
+    {ic:'i-blue',t:'18 min ago',h:'<b>Marc Janssens</b> changed the <b>Operator</b> role — added <i>Manage invitations</i>'},
+    {ic:'i-gold',t:'1 h ago',h:'<b>Karima El Amrani</b> signed in from a new device · Brussels'},
+    {ic:'i-red',t:'3 h ago',h:'<b>Anouk Willems</b> was suspended by <b>L. De Witte</b>'},
+    {ic:'i-blue',t:'today 08:14',h:'<b>L. De Witte</b> invited <b>Femke Coppens</b> as <b>Auditor</b>'},
+    {ic:'i-green',t:'yesterday',h:'SSO enforcement enabled for <b>@axxession.io</b> via Microsoft Entra ID'}
+  ];
+  const icons={'i-green':'<path d="M5 12l4 4 10-10"/>','i-blue':'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>','i-gold':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>','i-red':'<path d="M18.4 5.6 5.6 18.4M5.6 5.6l12.8 12.8"/>'};
+  document.getElementById('ov-activity').innerHTML=ACT.map(a=>
+    '<div class="act-row"><div class="act-ic '+a.ic+'" style="background:var(--'+({'i-green':'green','i-blue':'accent','i-gold':'gold','i-red':'red'}[a.ic])+'-soft);color:var(--'+({'i-green':'green','i-blue':'accent','i-gold':'gold','i-red':'red'}[a.ic])+')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">'+icons[a.ic]+'</svg></div>'+
+    '<div class="act-main">'+a.h+'<div class="act-t">'+a.t+'</div></div></div>').join('');
+
+  document.getElementById('ov-perms').addEventListener('click',()=>show('permissions'));
+  document.getElementById('ov-roles-link').addEventListener('click',()=>show('roles'));
+  document.getElementById('ov-invite').addEventListener('click',()=>{show('invites');toast('Invitation composer would open');});
+  if(window._axxBindTips)window._axxBindTips();
+})();
+
+/* ============ OPERATORS ============ */
+(function(){
+  const roleSel=document.getElementById('op-role');
+  ROLES.forEach(r=>{const o=document.createElement('option');o.textContent=r.name;roleSel.appendChild(o);});
+  const list=document.getElementById('op-list'),count=document.getElementById('op-count');
+  function st(s){return s==='Active'?'st-green':s==='Invited'?'st-gold':'st-red';}
+  function render(){
+    const q=(document.getElementById('op-search').value||'').toLowerCase();
+    const rl=roleSel.value,stf=document.getElementById('op-status').value;
+    const f=OPERATORS.filter(o=>(!q||(o.name+o.email+o.role).toLowerCase().includes(q))&&(!rl||o.role===rl)&&(!stf||o.status===stf));
+    count.innerHTML='<b>'+f.length+'</b> operators · '+OPERATORS.filter(o=>o.status==='Active').length+' active · '+OPERATORS.filter(o=>!o.mfa).length+' without MFA';
+    list.innerHTML=f.map(o=>
+      '<div class="lrow"><div class="lav '+o.av+'">'+initials(o.name)+'</div>'+
+      '<div class="lb"><div class="lt">'+o.name+'</div><div class="ld data">'+o.email+'</div></div>'+
+      '<div class="lcol lmeta" style="min-width:130px"><b style="color:var(--ink);font-weight:600">'+o.role+'</b></div>'+
+      '<div class="lcol lmeta" style="min-width:120px">'+(o.mfa?'<span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M5 12l4 4 10-10"/></svg>MFA on</span>':'<span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--gold)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>No MFA</span>')+'</div>'+
+      '<div class="lcol lmeta" style="min-width:110px;font-size:12px;color:var(--muted)">'+o.last+'</div>'+
+      '<div class="lcol" style="min-width:110px;text-align:right"><span class="st '+st(o.status)+'"><span class="sdot"></span>'+o.status+'</span></div>'+
+      '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>').join('');
+  }
+  document.getElementById('op-search').addEventListener('input',render);
+  [roleSel,document.getElementById('op-status')].forEach(e=>e.addEventListener('change',render));
+  document.getElementById('op-add').addEventListener('click',()=>{show('invites');toast('Invitation composer would open');});
+  render();
+})();
+
+/* ============ ROLES ============ */
+(function(){
+  const colors={owner:'var(--deep)',admin:'var(--accent)',security:'var(--red)',operator:'var(--green)',frontdesk:'var(--gold)',auditor:'var(--magenta)'};
+  const soft={owner:'rgba(29,66,104,.10)',admin:'var(--accent-soft)',security:'var(--red-soft)',operator:'var(--green-soft)',frontdesk:'var(--gold-soft)',auditor:'var(--magenta-soft)'};
+  function permCount(rid){const i=ROLES.findIndex(r=>r.id===rid);let full=0,view=0;MATRIX.forEach(m=>m.caps.forEach(c=>{if(c.p[i]==='full')full++;else if(c.p[i]==='view')view++;}));return {full,view};}
+  document.getElementById('role-cards').innerHTML=ROLES.map(r=>{const pc=permCount(r.id);
+    return '<div class="card role-card"><div class="role-top"><span class="role-badge" style="background:'+soft[r.id]+';color:'+colors[r.id]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">'+r.icon+'</svg></span>'+
+    '<div><div class="role-sys">'+(r.sys?'Built-in role':'Custom role')+'</div><h4>'+r.name+'</h4></div></div>'+
+    '<div class="role-desc">'+r.desc+'</div>'+
+    '<div class="role-foot"><span><b>'+r.n+'</b> operator'+(r.n===1?'':'s')+'</span><span><b>'+pc.full+'</b> full · <b>'+pc.view+'</b> view</span></div></div>';
+  }).join('');
+  document.getElementById('role-add').addEventListener('click',()=>toast('Role builder would open — clone an existing role to start'));
+})();
+
+/* ============ PERMISSION MATRIX ============ */
+(function(){
+  const m=document.getElementById('matrix');
+  let h='<div class="mrow mhead"><div class="mcell mcap">Capability</div>'+
+    ROLE_SHORT.map(r=>'<div class="mcell mrole">'+r+'</div>').join('')+'</div>';
+  MATRIX.forEach(mod=>{
+    h+='<div class="mrow modband"><div class="mcell mcap">'+mod.mod+'</div>'+ROLE_SHORT.map(()=>'<div class="mcell mrole"></div>').join('')+'</div>';
+    mod.caps.forEach(c=>{
+      h+='<div class="mrow"><div class="mcell mcap"><b>'+c.c+'</b><small>'+c.d+'</small></div>'+
+        c.p.map(lv=>'<div class="mcell mrole">'+permIcon(lv)+'</div>').join('')+'</div>';
+    });
+  });
+  m.innerHTML=h;
+  document.getElementById('pm-legend').innerHTML=
+    '<div class="lg">'+permIcon('full')+'Full — create &amp; edit</div>'+
+    '<div class="lg">'+permIcon('view')+'View only — read access</div>'+
+    '<div class="lg">'+permIcon('none')+'No access</div>';
+  document.getElementById('pm-export').addEventListener('click',()=>toast('Permission matrix exported as CSV'));
+  if(window._axxBindTips)window._axxBindTips();
+})();
+
+/* ============ INVITATIONS ============ */
+(function(){
+  const INV=[
+    {name:'Femke Coppens',email:'f.coppens@axxession.io',role:'Auditor',av:'av-mag',by:'L. De Witte',sent:'today 08:14',expires:'in 7 days'},
+    {name:'Olivier Renard',email:'o.renard@axxession.io',role:'Operator',av:'av-green',by:'Marc Janssens',sent:'yesterday',expires:'in 6 days'},
+    {name:'Greta Dubois',email:'g.dubois@partner.eu',role:'Front Desk',av:'av-gold',by:'Marc Janssens',sent:'2 days ago',expires:'in 5 days'}
+  ];
+  document.getElementById('inv-count').innerHTML='<b>'+INV.length+'</b> pending · invitations expire 7 days after sending';
+  document.getElementById('inv-list').innerHTML=INV.map(v=>
+    '<div class="lrow"><div class="lav '+v.av+'">'+initials(v.name)+'</div>'+
+    '<div class="lb"><div class="lt">'+v.name+'</div><div class="ld data">'+v.email+'</div></div>'+
+    '<div class="lcol lmeta" style="min-width:130px"><b style="color:var(--ink);font-weight:600">'+v.role+'</b><br><small style="color:var(--muted)">invited by '+v.by+'</small></div>'+
+    '<div class="lcol lmeta" style="min-width:120px;font-size:12px;color:var(--muted)">sent '+v.sent+'</div>'+
+    '<div class="lcol" style="min-width:140px;text-align:right"><span class="st st-gold"><span class="sdot"></span>Pending · '+v.expires+'</span></div>'+
+    '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>').join('');
+  document.getElementById('inv-add').addEventListener('click',()=>toast('Invitation composer would open'));
+})();
+
+/* ============ SESSIONS & SSO ============ */
+(function(){
+  document.getElementById('sso-card').innerHTML=
+    '<div class="sso-head"><span class="sso-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg></span>'+
+    '<div><div style="font-size:15px;font-weight:650;color:var(--ink)">Microsoft Entra ID</div><div style="font-size:12px;color:var(--muted)">SAML 2.0 · single sign-on</div></div></div>'+
+    '<div class="kv2"><div class="r"><span>Status</span><span class="st st-green"><span class="sdot"></span>Enforced</span></div>'+
+    '<div class="r"><span>Domain</span><b>@axxession.io</b></div>'+
+    '<div class="r"><span>Password sign-in</span><b style="color:var(--muted)">Disabled</b></div>'+
+    '<div class="r"><span>Auto-provisioning</span><b>SCIM · on</b></div></div>';
+  document.getElementById('policy-card').innerHTML=
+    '<div class="sso-head"><span class="sso-logo" style="background:var(--green-soft);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>'+
+    '<div><div style="font-size:15px;font-weight:650;color:var(--ink)">Sign-in policy</div><div style="font-size:12px;color:var(--muted)">Applied to all operators</div></div></div>'+
+    '<div class="kv2"><div class="r"><span>Multi-factor</span><b>Required</b></div>'+
+    '<div class="r"><span>Session timeout</span><b>30 min idle</b></div>'+
+    '<div class="r"><span>Re-auth for privileged</span><b>Every action</b></div>'+
+    '<div class="r"><span>IP allow-list</span><b style="color:var(--muted)">Off</b></div></div>';
+
+  const SESS=[
+    {who:'L. De Witte',av:'av-deep',role:'Owner',dev:'MacBook Pro · Chrome',loc:'Brussels, BE',ip:'91.86.x.x',cur:true,when:'active now'},
+    {who:'Marc Janssens',av:'av-blue',role:'Administrator',dev:'Windows · Edge',loc:'Antwerp, BE',ip:'81.243.x.x',cur:false,when:'12 min ago'},
+    {who:'Sofie Peeters',av:'av-red',role:'Security Manager',dev:'iPad · Safari',loc:'Brussels, BE',ip:'91.86.x.x',cur:false,when:'just now'},
+    {who:'Karima El Amrani',av:'av-red',role:'Security Manager',dev:'iPhone · App',loc:'Amsterdam, NL',ip:'77.250.x.x',cur:false,when:'3 min ago'},
+    {who:'David Bauer',av:'av-green',role:'Operator',dev:'Windows · Chrome',loc:'Munich, DE',ip:'93.104.x.x',cur:false,when:'27 min ago'}
+  ];
+  document.getElementById('se-pill').textContent=SESS.length+' active';
+  document.getElementById('se-list').innerHTML=SESS.map(s=>
+    '<div class="lrow"><div class="lav '+s.av+'">'+initials(s.who)+'</div>'+
+    '<div class="lb"><div class="lt">'+s.who+(s.cur?' <span class="st st-green" style="margin-left:6px;font-size:10px;padding:2px 8px"><span class="sdot"></span>this device</span>':'')+'</div><div class="ld">'+s.role+' · '+s.dev+'</div></div>'+
+    '<div class="lcol lmeta" style="min-width:150px"><b style="color:var(--ink);font-weight:600">'+s.loc+'</b><br><small class="data" style="color:var(--muted)">'+s.ip+'</small></div>'+
+    '<div class="lcol lmeta" style="min-width:100px;font-size:12px;color:var(--muted)">'+s.when+'</div>'+
+    '<div class="lcol" style="min-width:90px;text-align:right">'+(s.cur?'<span style="font-size:12px;color:var(--faint)">—</span>':'<button class="btn ghost sm" style="color:var(--red)">Sign out</button>')+'</div></div>').join('');
+  document.querySelectorAll('#se-list .btn').forEach(b=>b.addEventListener('click',()=>toast('Session ended')));
+  document.getElementById('se-revoke').addEventListener('click',()=>toast('All other sessions signed out'));
+})();
+
+</script>
+</body>
+</html>

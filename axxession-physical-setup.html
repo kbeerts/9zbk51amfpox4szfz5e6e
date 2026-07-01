@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axxession — Physical Setup · Facilities & Topology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#42464D; --accent:#275788; --deep:#1D4268;
+    --blue-soft:#EEF3F8; --soft:#F4F5F6; --line:#E2E4E8;
+    --muted:#787C84; --white:#FFFFFF; --faint:#9AA0A8;
+    --gold:#CC9900; --green:#006600; --red:#AA0000; --magenta:#990066;
+    --gold-soft:rgba(204,153,0,.12); --green-soft:rgba(0,102,0,.10);
+    --red-soft:rgba(170,0,0,.09); --magenta-soft:rgba(153,0,102,.09);
+    --accent-soft:rgba(39,87,136,.10);
+    --shadow:0 1px 2px rgba(66,70,77,.05), 0 4px 18px rgba(66,70,77,.05);
+    --shadow-sm:0 1px 2px rgba(66,70,77,.06);
+    --shadow-lg:0 18px 50px rgba(29,66,104,.18);
+    --radius:14px;
+    --font:"Montserrat",-apple-system,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--font);background:var(--soft);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.5;overflow:hidden}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#D4D8DE;border-radius:20px;border:2px solid var(--soft)}
+  ::-webkit-scrollbar-track{background:transparent}
+  .data,.mono{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+
+  /* ---------- shell ---------- */
+  .app{display:grid;grid-template-columns:248px 1fr;height:100vh;transition:grid-template-columns .22s ease}
+  .app.nav-collapsed{grid-template-columns:74px 1fr}
+  .rail{background:var(--deep);color:rgba(255,255,255,.72);display:flex;flex-direction:column;padding:22px 16px;overflow-y:auto;overflow-x:hidden}
+  .brand{display:flex;align-items:center;gap:11px;padding:4px 8px 24px}
+  .brand .mark{width:34px;height:34px;flex:none;color:#fff}
+  .brand b{font-size:18px;letter-spacing:1.5px;font-weight:700;color:#fff;display:block}
+  .brand span{display:block;font-size:9.5px;color:rgba(255,255,255,.5);letter-spacing:.18em;text-transform:uppercase;margin-top:2px;font-weight:600}
+  .nav-group{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.42);padding:16px 10px 7px;font-weight:700;white-space:nowrap}
+  .nav-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;color:rgba(255,255,255,.72);font-size:13.5px;font-weight:500;transition:.16s background,.16s color;white-space:nowrap}
+  .nav-item svg{width:18px;height:18px;flex:none;stroke-width:1.7}
+  .nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+  .nav-item.active{background:rgba(255,255,255,.13);color:#fff;font-weight:600}
+  .nav-item .count{margin-left:auto;font-size:11px;font-weight:600;color:rgba(255,255,255,.55)}
+  .nav-item .count.alert{color:#fff;background:var(--gold);border-radius:20px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+  .rail-foot{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)}
+  .me{display:flex;align-items:center;gap:11px;padding:8px;border-radius:10px;transition:.15s;cursor:pointer}
+  .me:hover{background:rgba(255,255,255,.07)}
+  .me .av{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+  .me small{display:block;color:rgba(255,255,255,.5);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .me b{font-size:13px;font-weight:600;color:#fff;white-space:nowrap}
+  .app.nav-collapsed .brand b,.app.nav-collapsed .brand span,.app.nav-collapsed .nav-item span,.app.nav-collapsed .nav-group,.app.nav-collapsed .me small,.app.nav-collapsed .me b,.app.nav-collapsed .nav-item .count{display:none}
+  .app.nav-collapsed .nav-item{justify-content:center}
+
+  /* ---------- main ---------- */
+  .main{display:flex;flex-direction:column;min-width:0;height:100vh}
+  .topbar{height:64px;flex:none;display:flex;align-items:center;gap:14px;padding:0 26px;border-bottom:1px solid var(--line);background:var(--white)}
+  .top-btn{width:40px;height:40px;border-radius:10px;background:var(--white);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative;transition:.15s;flex:none}
+  .top-btn:hover{color:var(--ink);border-color:#D4D8DE}
+  .top-btn svg{width:18px;height:18px}
+  .top-btn .badge{position:absolute;top:-5px;right:-5px;background:var(--gold);color:#fff;font-size:9.5px;font-weight:700;border-radius:9px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--white)}
+  .search{flex:1;max-width:540px;display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:var(--muted);transition:.15s border-color}
+  .search:hover{border-color:#D4D8DE}
+  .search svg{width:16px;height:16px;flex:none}
+  .search input{background:none;border:none;outline:none;color:var(--ink);font-size:13.5px;width:100%}
+  .search input::placeholder{color:var(--muted)}
+  .search kbd{font-size:10.5px;font-weight:600;background:var(--white);border:1px solid var(--line);border-radius:5px;padding:2px 6px;color:var(--muted)}
+  .env{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--muted);background:var(--white);border:1px solid var(--line);border-radius:8px;padding:8px 12px;white-space:nowrap}
+  .env .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .spacer{flex:1}
+
+  .favbar{display:flex;align-items:center;gap:14px;padding:9px 26px;background:var(--white);border-bottom:1px solid var(--line);flex:none;min-height:42px}
+  .fav-label{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);flex:none}
+  .fav-label svg{width:12px;height:12px}
+  .fav-chips{display:flex;gap:8px;flex-wrap:wrap}
+  .fav-chip{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:6px 12px;cursor:pointer;transition:.13s}
+  .fav-chip:hover{background:var(--blue-soft);border-color:#D6E2EE}
+  .fav-chip svg{width:14px;height:14px;color:var(--accent);stroke-width:1.9}
+  .fav-hint{font-size:12px;color:var(--faint);font-weight:500}
+
+  .viewport{flex:1;overflow-y:auto;padding:28px 32px 64px}
+  .view{display:none;animation:rise .32s ease both}
+  .view.active{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:24px;flex-wrap:wrap}
+  .page-head .eyebrow{margin-bottom:9px}
+  .page-head h1{font-size:27px;font-weight:800;letter-spacing:-.4px;line-height:1.1}
+  .page-head p{color:var(--muted);font-size:13.5px;margin-top:8px;max-width:620px}
+  .head-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:10px 15px;border-radius:10px;background:var(--white);border:1px solid var(--line);color:var(--ink);box-shadow:var(--shadow-sm);transition:.15s;white-space:nowrap}
+  .btn:hover{border-color:#D4D8DE;background:var(--soft)}
+  .btn svg{width:15px;height:15px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(39,87,136,.22)}
+  .btn.primary:hover{background:var(--deep);border-color:var(--deep)}
+  .btn.ghost{background:transparent;box-shadow:none;border-color:transparent;color:var(--muted)}
+  .btn.ghost:hover{background:var(--soft);color:var(--ink)}
+  .btn.sm{padding:7px 11px;font-size:12px}
+  .btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.danger:hover{background:#8a0000}
+
+  /* ---------- metrics ---------- */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+  .metric{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:18px 19px;position:relative;box-shadow:var(--shadow)}
+  .metric .ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+  .metric .ico svg{width:18px;height:18px;stroke-width:1.8}
+  .metric .v{font-size:28px;font-weight:800;line-height:1;letter-spacing:-.8px}
+  .metric .k{font-size:12px;color:var(--muted);margin-top:7px;font-weight:500}
+  .metric .delta{position:absolute;top:19px;right:19px;font-size:11px;font-weight:600}
+  .delta.good{color:var(--green)} .delta.warn{color:var(--gold)} .delta.info{color:var(--accent)} .delta.bad{color:var(--red)}
+  .i-blue{background:var(--accent-soft);color:var(--accent)}
+  .i-green{background:var(--green-soft);color:var(--green)}
+  .i-gold{background:var(--gold-soft);color:#9a7400}
+  .i-red{background:var(--red-soft);color:var(--red)}
+  .i-mag{background:var(--magenta-soft);color:var(--magenta)}
+
+  /* ---------- panels ---------- */
+  .panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel-h{display:flex;align-items:center;justify-content:space-between;padding:16px 19px;border-bottom:1px solid var(--line);gap:12px}
+  .panel-h h3{font-size:15px;font-weight:700}
+  .panel-h .sub{font-size:11.5px;color:var(--muted);font-weight:500;margin-top:2px}
+  .panel-h .link{font-size:12px;color:var(--accent);font-weight:600;cursor:pointer}
+  .panel-h .pill{font-size:11px;font-weight:600;background:var(--gold-soft);color:#9a7400;padding:4px 10px;border-radius:20px}
+  .panel-body{padding:18px 19px}
+
+  .section-label{margin:30px 2px 14px}
+  .section-label .eyebrow{margin-bottom:7px}
+  .section-label h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
+
+  /* ---------- tables ---------- */
+  .tbl-wrap{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .tbl{width:100%;border-collapse:collapse;font-size:13px}
+  .tbl thead th{text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:700;padding:13px 16px;border-bottom:1px solid var(--line);background:var(--white);white-space:nowrap}
+  .tbl tbody td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:middle;font-weight:500}
+  .tbl tbody tr{transition:.12s} .tbl tbody tr:last-child td{border:none}
+  .tbl tbody tr:hover{background:var(--soft)}
+  .tbl .who2{display:flex;align-items:center;gap:9px;font-weight:600}
+  .tbl .who2 .a{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;flex:none;background:var(--accent-soft);color:var(--accent)}
+  .tbl .who2 small{display:block;color:var(--muted);font-weight:500;font-size:11px}
+
+  /* ---------- status pills ---------- */
+  .st{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;letter-spacing:.02em;white-space:nowrap}
+  .st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .st.ok{background:var(--green-soft);color:var(--green)}
+  .st.warn{background:var(--gold-soft);color:#9a7400}
+  .st.bad{background:var(--red-soft);color:var(--red)}
+  .st.info{background:var(--accent-soft);color:var(--accent)}
+  .st.mag{background:var(--magenta-soft);color:var(--magenta)}
+  .st.idle{background:var(--soft);color:var(--muted)}
+  .tag{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:.03em;text-transform:uppercase}
+  .tag.b{background:var(--accent-soft);color:var(--accent)} .tag.g{background:var(--green-soft);color:var(--green)} .tag.gold{background:var(--gold-soft);color:#9a7400} .tag.r{background:var(--red-soft);color:var(--red)} .tag.m{background:var(--magenta-soft);color:var(--magenta)} .tag.n{background:var(--soft);color:var(--muted)}
+
+  /* ---------- filter chips / toolbar ---------- */
+  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .toolbar .search{flex:1;min-width:220px;max-width:none}
+  .chip-f{font-size:12px;font-weight:600;padding:8px 13px;border-radius:9px;background:var(--white);border:1px solid var(--line);color:var(--muted);transition:.15s;box-shadow:var(--shadow-sm)}
+  .chip-f:hover{color:var(--ink);border-color:#D4D8DE}
+  .chip-f.active{background:var(--accent-soft);color:var(--accent);border-color:rgba(39,87,136,.3)}
+  .fsel{font-size:13px;font-weight:600;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:9px;padding:9px 11px;cursor:pointer;box-shadow:var(--shadow-sm)}
+  .fsel:focus{outline:none;border-color:var(--accent)}
+
+  /* ---------- forms ---------- */
+  .field{margin-bottom:18px}
+  .field label,.flabel{display:block;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:7px}
+  .field .hint{font-size:11.5px;color:var(--muted);margin-top:6px;font-weight:500}
+  .inp,.field input[type=text],.field input[type=email],.field input[type=number],.field input[type=password],.field select,.field textarea{width:100%;font-size:13.5px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:10px;padding:11px 13px;transition:.15s;box-shadow:var(--shadow-sm)}
+  .inp:focus,.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .field textarea{resize:vertical;min-height:80px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+
+  /* toggle switch */
+  .sw{position:relative;width:40px;height:23px;border-radius:20px;background:var(--line);transition:.18s;flex:none;cursor:pointer}
+  .sw::after{content:"";position:absolute;top:2.5px;left:2.5px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.18s}
+  .sw.on{background:var(--accent)} .sw.on::after{transform:translateX(17px)}
+  .sw.on.gr{background:var(--green)}
+
+  /* ---------- tooltip ---------- */
+  #tip{position:fixed;z-index:9999;background:var(--ink);color:#fff;font:600 12px/1.35 var(--font);padding:8px 11px;border-radius:8px;max-width:240px;box-shadow:0 8px 24px rgba(66,70,77,.22);opacity:0;transform:translateY(-3px);transition:opacity .12s,transform .12s;pointer-events:none}
+  #tip.show{opacity:1;transform:none}
+
+  /* ---------- toast ---------- */
+  .toast-wrap{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:10000;display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:none}
+  .toast{display:flex;align-items:center;gap:11px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:12px 16px;border-radius:11px;box-shadow:0 12px 34px rgba(66,70,77,.30);opacity:0;transform:translateY(12px);transition:.24s;max-width:460px}
+  .toast.show{opacity:1;transform:none}
+  .toast .ti{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none;background:rgba(255,255,255,.16)}
+  .toast .ti svg{width:13px;height:13px}
+
+  /* ---------- modal / drawer ---------- */
+  .ov{position:fixed;inset:0;background:rgba(29,66,104,.34);backdrop-filter:blur(2px);z-index:8000;opacity:0;pointer-events:none;transition:.2s}
+  .ov.show{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100vh;width:480px;max-width:94vw;background:var(--white);box-shadow:var(--shadow-lg);z-index:8500;transform:translateX(100%);transition:transform .26s cubic-bezier(.4,0,.1,1);display:flex;flex-direction:column}
+  .drawer.show{transform:none}
+  .drawer-h{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+  .drawer-h h3{font-size:17px;font-weight:800;letter-spacing:-.2px}
+  .drawer-h .x{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
+  .drawer-h .x:hover{background:var(--soft);color:var(--ink)}
+  .drawer-h .x svg{width:16px;height:16px}
+  .drawer-body{flex:1;overflow-y:auto;padding:22px 24px}
+  .drawer-foot{padding:16px 24px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;background:var(--soft)}
+
+  /* generic helpers */
+  .row{display:flex;align-items:center;gap:10px}
+  .between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .muted{color:var(--muted)}
+  .faint{color:var(--faint)}
+  .b{font-weight:700}
+  .cols{display:grid;gap:20px;align-items:start}
+  .empty{text-align:center;padding:46px 20px;color:var(--muted)}
+  .empty svg{width:38px;height:38px;color:var(--faint);margin-bottom:12px}
+  .empty h4{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px}
+
+  @media (max-width:1100px){.metrics{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr 1fr}}
+  @media (max-width:760px){
+    .app{grid-template-columns:74px 1fr}
+    .app .brand b,.app .brand span,.app .nav-item span,.app .nav-group,.app .me small,.app .me b,.app .nav-item .count{display:none}
+    .app .nav-item{justify-content:center}
+    .metrics,.grid2,.grid3{grid-template-columns:1fr}
+    .env{display:none}
+    .viewport{padding:20px 16px 56px}
+  }
+
+  /* module rail brand */
+  .mbrand{padding:2px 10px 20px}
+  .mbrand .kick{font-size:9px;font-weight:700;letter-spacing:.24em;color:rgba(255,255,255,.42);text-transform:uppercase}
+  .mbrand .nm{display:flex;align-items:center;gap:9px;margin-top:7px}
+  .mbrand .nm b{font-size:17px;font-weight:800;color:#fff;letter-spacing:-.2px}
+  .mbrand .nm .d{width:9px;height:9px;border-radius:3px;background:var(--gold);flex:none}
+  .app.nav-collapsed .mbrand .kick,.app.nav-collapsed .mbrand .nm b{display:none}
+
+  /* ===== Topology signature ===== */
+  .topo{display:grid;grid-template-columns:300px 1fr 264px;gap:18px;align-items:start}
+  @media(max-width:1180px){.topo{grid-template-columns:1fr}}
+  .tree-card,.canvas-card,.zinfo{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .tree-card{overflow:hidden}
+  .tree-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+  .tree-head h3{font-size:13px;font-weight:700}
+  .tree{padding:8px 8px 14px;max-height:560px;overflow:auto}
+  .tnode{user-select:none}
+  .trow{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;transition:.12s;white-space:nowrap}
+  .trow:hover{background:var(--soft)}
+  .trow.sel{background:var(--accent-soft);color:var(--accent)}
+  .trow .caret{width:14px;height:14px;flex:none;color:var(--faint);transition:transform .15s}
+  .trow.open .caret{transform:rotate(90deg)}
+  .trow .ti{width:22px;height:22px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center}
+  .trow .ti svg{width:13px;height:13px;stroke-width:1.9}
+  .trow .ct{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--faint)}
+  .trow.sel .ct{color:var(--accent)}
+  .tchildren{margin-left:16px;border-left:1.5px solid var(--line);padding-left:5px;display:none}
+  .tchildren.open{display:block}
+  .lvl-country .ti{background:var(--accent-soft);color:var(--accent)}
+  .lvl-site .ti{background:var(--blue-soft);color:var(--deep)}
+  .lvl-building .ti{background:var(--soft);color:var(--muted)}
+  .lvl-floor .ti{background:var(--gold-soft);color:#9a7400}
+
+  .canvas-card{padding:18px 20px}
+  .canvas-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:6px;flex-wrap:wrap}
+  .canvas-head .crumb{font-size:11.5px;color:var(--muted);font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .canvas-head .crumb b{color:var(--ink)}
+  .canvas-head h2{font-size:18px;font-weight:800;letter-spacing:-.2px;margin-top:6px}
+  .zlegend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;font-weight:600;color:var(--muted);margin:14px 0 16px}
+  .zlegend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+
+  .floor{position:relative;background:repeating-linear-gradient(45deg,#fbfcfd,#fbfcfd 11px,#f6f8fa 11px,#f6f8fa 22px);border:2px solid var(--line);border-radius:14px;height:380px;overflow:hidden}
+  .zone{position:absolute;border:1.6px solid;border-radius:9px;padding:9px 11px;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+  .zone:hover{transform:translateY(-1px);box-shadow:var(--shadow);z-index:3}
+  .zone.sel{box-shadow:0 0 0 3px rgba(39,87,136,.25),var(--shadow);z-index:4}
+  .zone .zn{font-size:11.5px;font-weight:800;letter-spacing:-.1px;line-height:1.15}
+  .zone .zm{font-size:9.5px;font-weight:600;opacity:.85}
+  .zone.checkin{background:var(--accent-soft);border-color:rgba(39,87,136,.4);color:var(--deep)}
+  .zone.access{background:var(--green-soft);border-color:rgba(0,102,0,.34);color:var(--green)}
+  .zone.meeting{background:var(--gold-soft);border-color:rgba(204,153,0,.4);color:#9a7400}
+  .zone.secure{background:var(--red-soft);border-color:rgba(170,0,0,.34);color:var(--red)}
+  .zone .dr{position:absolute;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid currentColor}
+  .floor .corridor{position:absolute;background:rgba(39,87,136,.05);border:1px dashed var(--line)}
+
+  .zinfo{padding:0}
+  .zinfo .zi-h{padding:15px 17px;border-bottom:1px solid var(--line)}
+  .zinfo .zi-h .eyebrow{margin-bottom:6px}
+  .zinfo .zi-h h3{font-size:15px;font-weight:800;letter-spacing:-.2px}
+  .zinfo .zi-body{padding:14px 17px}
+  .zi-stat{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+  .zi-stat:last-child{border:none}
+  .zi-stat .l{color:var(--muted);font-weight:600}
+  .zi-stat .v{font-weight:700}
+  .zi-list{margin-top:12px}
+  .zi-list .zl-row{display:flex;align-items:center;gap:9px;padding:8px 0;font-size:12px;border-top:1px solid var(--line)}
+  .zi-list .zl-row .dot{width:7px;height:7px;border-radius:50%;flex:none}
+
+  /* country flag chip */
+  .flag{width:24px;height:18px;border-radius:3px;flex:none;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);overflow:hidden;vertical-align:middle}
+  .cflag{display:inline-flex;align-items:center;gap:9px;font-weight:700}
+
+  /* cards grid (locations/rooms) */
+  .cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .lcard{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;transition:.15s;cursor:pointer}
+  .lcard:hover{border-color:#CDD2D9;transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+  .lcard .lc-top{padding:16px 17px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .lcard .lc-top h4{font-size:15px;font-weight:800;letter-spacing:-.2px}
+  .lcard .lc-top .addr{font-size:11.5px;color:var(--muted);font-weight:500;margin-top:3px}
+  .lcard .lc-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+  .lcard .lc-stat{padding:12px;text-align:center;border-right:1px solid var(--line)}
+  .lcard .lc-stat:last-child{border:none}
+  .lcard .lc-stat .n{font-size:18px;font-weight:800;letter-spacing:-.5px}
+  .lcard .lc-stat .l{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);margin-top:3px}
+  .lcard .lc-bar{height:5px;background:var(--soft);position:relative}
+  .lcard .lc-bar i{position:absolute;left:0;top:0;height:100%;background:var(--accent)}
+
+  .room .lc-top .cap{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:4px 9px;border-radius:7px}
+  .eqp{display:flex;gap:6px;flex-wrap:wrap;padding:0 17px 16px}
+  .eqp span{font-size:10.5px;font-weight:600;color:var(--muted);background:var(--soft);border:1px solid var(--line);padding:4px 9px;border-radius:7px;display:inline-flex;gap:5px;align-items:center}
+  .eqp span svg{width:12px;height:12px}
+
+  /* access zones synced from PAC agents */
+  .srcpill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:4px 9px;border-radius:7px;white-space:nowrap}
+  .srcpill svg{width:11px;height:11px;stroke-width:2.2}
+  .synced-note{display:flex;align-items:flex-start;gap:11px;padding:13px 16px;background:var(--blue-soft);border:1px solid rgba(39,87,136,.16);border-radius:12px;font-size:12.5px;color:var(--accent);line-height:1.5;margin-bottom:18px}
+  .synced-note svg{width:17px;height:17px;flex:none;margin-top:1px}
+  .synced-note b{font-weight:700}
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- module rail -->
+  <aside class="rail">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 40 40" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="16.5" stroke-width="1.4"/><circle cx="20" cy="20" r="11.5" stroke-width="2"/><circle cx="20" cy="20" r="6.5" stroke-width="2.4"/><circle cx="20" cy="20" r="2" fill="currentColor" stroke="none"/></svg>
+      <div><b>AXXESSION</b><span>Physical Setup</span></div>
+    </div>
+    <nav>
+      <div class="nav-group">Facilities</div>
+      <button class="nav-item active" data-view="topology" data-tip="Live map of countries, sites, floors and zones" data-tip-pos="right">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span>Topology</span></button>
+      <button class="nav-item" data-view="countries" data-tip="Countries, time zones, holiday calendars and data residency" data-tip-pos="right">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/></svg><span>Countries</span><span class="count">6</span></button>
+      <button class="nav-item" data-view="locations" data-tip="Sites, buildings and floors across the facilities" data-tip-pos="right">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"/></svg><span>Locations</span><span class="count">14</span></button>
+
+      <div class="nav-group">Spaces</div>
+      <button class="nav-item" data-view="checkin" data-tip="Reception and check-in zones where visitors are received" data-tip-pos="right">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3"/></svg><span>Check-in zones</span></button>
+      <button class="nav-item" data-view="zones" data-tip="Access zones — grouped doors governed by one policy" data-tip-pos="right">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Access zones</span><span class="count">38</span></button>
+      <button class="nav-item" data-view="rooms" data-tip="Bookable meeting rooms and their equipment" data-tip-pos="right">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8M12 18v3"/></svg><span>Meeting rooms</span><span class="count">52</span></button>
+      <button class="nav-item" data-view="doors" data-tip="Every door and the reader that protects it" data-tip-pos="right">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18"/><circle cx="14" cy="12" r="1" fill="currentColor" stroke="none"/></svg><span>Doors &amp; readers</span><span class="count alert">9</span></button>
+
+      <div class="nav-group">Config</div>
+      <button class="nav-item" data-view="calendars" data-tip="Holiday calendars that shape access schedules per country" data-tip-pos="right">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span>Calendars</span></button>
+    </nav>
+    <div class="rail-foot">
+      <div class="me" data-tip="Facilities administrator" data-tip-pos="right"><div class="av">MV</div><div><b>M. Vermeulen</b><small>Facilities Administrator</small></div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="top-btn" onclick="toggleRail()" data-tip="Collapse menu" data-tip-pos="bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <label class="search" data-tip="Find a site, zone, room or door"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="psearch" placeholder="Find a site, zone, room or door…"><kbd>⌘K</kbd></label>
+      <div class="env" data-tip="Production environment" data-tip-pos="bottom"><span class="dot"></span> Production · EU-West</div>
+      <button class="top-btn" data-tip="9 doors need attention" data-tip-pos="bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge">9</span></button>
+    </header>
+    <div class="favbar">
+      <span class="fav-label"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .6l3.7 7.4 8.2 1.2-5.9 5.8 1.4 8.2L12 18.9l-7.3 3.9 1.4-8.2L.1 9.2l8.2-1.2z"/></svg>Favourites</span>
+      <div class="fav-chips">
+        <button class="fav-chip" onclick="showView('zones')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/></svg>HQ access zones</button>
+        <button class="fav-chip" onclick="showView('doors')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/></svg>Offline doors</button>
+      </div>
+    </div>
+
+    <div class="viewport">
+      <!-- TOPOLOGY (signature) -->
+      <section id="view-topology" class="view active">
+        <div class="page-head">
+          <div><div class="eyebrow">Facilities · live</div><h1>Topology</h1>
+          <p>Your entire facilities footprint in one tree — countries to sites to floors to zones. Pick a floor on the left to see its spaces laid out, then a zone to inspect its doors, readers and capacity.</p></div>
+          <div class="head-actions">
+            <button class="btn" data-tip="Download your facilities as a structured export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Export facilities</button>
+            <button class="btn primary" onclick="openDrawer('dw-site')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add location</button>
+          </div>
+        </div>
+        <div class="metrics" id="topo-metrics"></div>
+        <div class="topo">
+          <div class="tree-card">
+            <div class="tree-head"><h3>Facilities tree</h3><button class="btn ghost sm" onclick="expandAll()">Expand all</button></div>
+            <div class="tree" id="tree"></div>
+          </div>
+          <div class="canvas-card">
+            <div class="canvas-head">
+              <div><div class="crumb" id="canvas-crumb"></div><h2 id="canvas-title">Select a floor</h2></div>
+              <button class="btn sm" data-tip="Edit this floor's zone layout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4z"/></svg>Edit layout</button>
+            </div>
+            <div class="zlegend">
+              <span><i style="background:var(--accent)"></i>Check-in zone</span>
+              <span><i style="background:var(--green)"></i>Access zone</span>
+              <span><i style="background:var(--gold)"></i>Meeting room</span>
+              <span><i style="background:var(--red)"></i>Secure zone</span>
+            </div>
+            <div class="floor" id="floor"></div>
+          </div>
+          <div class="zinfo" id="zinfo"></div>
+        </div>
+      </section>
+
+      <section id="view-countries" class="view"><div id="m-countries"></div></section>
+      <section id="view-locations" class="view"><div id="m-locations"></div></section>
+      <section id="view-checkin" class="view"><div id="m-checkin"></div></section>
+      <section id="view-zones" class="view"><div id="m-zones"></div></section>
+      <section id="view-rooms" class="view"><div id="m-rooms"></div></section>
+      <section id="view-doors" class="view"><div id="m-doors"></div></section>
+      <section id="view-calendars" class="view"><div id="m-calendars"></div></section>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ov"></div>
+<aside class="drawer" id="dw-site">
+  <div class="drawer-h"><div><div class="eyebrow">New location</div><h3>Add a site</h3></div><button class="x" onclick="closeDrawer()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="drawer-body">
+    <div class="field"><label>Site name</label><input type="text" placeholder="e.g. Antwerp Logistics Hub"></div>
+    <div class="grid2"><div class="field"><label>Country</label><select><option>Belgium</option><option>Netherlands</option><option>Germany</option><option>France</option><option>United Kingdom</option><option>Ireland</option></select></div>
+    <div class="field"><label>Site code</label><input type="text" placeholder="ANT-02"></div></div>
+    <div class="field"><label>Address</label><textarea placeholder="Street, number, postal code, city"></textarea></div>
+    <div class="grid2"><div class="field"><label>Buildings</label><input type="number" value="1"></div><div class="field"><label>Floors</label><input type="number" value="3"></div></div>
+    <div class="field"><label class="flabel">Has a visitor check-in zone</label><div class="row"><div class="sw on"></div><span class="muted">Reception desk receives and badges visitors</span></div></div>
+  </div>
+  <div class="drawer-foot"><button class="btn" onclick="closeDrawer()">Cancel</button><button class="btn primary" onclick="closeDrawer();toast('Site added to your facilities')">Create site</button></div>
+</aside>
+
+<script>
+/* ============ Axxession shared shell helpers ============ */
+"use strict";
+(function(){
+  /* tooltip */
+  var tip=document.getElementById('tip');
+  if(!tip){tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);}
+  var tipT;
+  document.addEventListener('mouseover',function(e){
+    var el=e.target.closest('[data-tip]'); if(!el)return;
+    clearTimeout(tipT);
+    tipT=setTimeout(function(){
+      tip.textContent=el.getAttribute('data-tip');
+      var r=el.getBoundingClientRect(),pos=el.getAttribute('data-tip-pos')||'bottom';
+      tip.classList.add('show');
+      var tr=tip.getBoundingClientRect(),x,y;
+      if(pos==='right'){x=r.right+9;y=r.top+r.height/2-tr.height/2;}
+      else if(pos==='top'){x=r.left+r.width/2-tr.width/2;y=r.top-tr.height-9;}
+      else if(pos==='left'){x=r.left-tr.width-9;y=r.top+r.height/2-tr.height/2;}
+      else{x=r.left+r.width/2-tr.width/2;y=r.bottom+9;}
+      x=Math.max(8,Math.min(x,innerWidth-tr.width-8));
+      y=Math.max(8,Math.min(y,innerHeight-tr.height-8));
+      tip.style.left=x+'px';tip.style.top=y+'px';
+    },340);
+  });
+  document.addEventListener('mouseout',function(e){
+    if(e.target.closest('[data-tip]')){clearTimeout(tipT);tip.classList.remove('show');}
+  });
+
+  /* toast */
+  var tw=document.querySelector('.toast-wrap');
+  if(!tw){tw=document.createElement('div');tw.className='toast-wrap';document.body.appendChild(tw);}
+  window.toast=function(msg,kind){
+    var t=document.createElement('div');t.className='toast';
+    var ic=kind==='warn'?'<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>':'<path d="M20 6 9 17l-5-5"/>';
+    t.innerHTML='<span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">'+ic+'</svg></span><span>'+msg+'</span>';
+    tw.appendChild(t);requestAnimationFrame(function(){t.classList.add('show');});
+    setTimeout(function(){t.classList.remove('show');setTimeout(function(){t.remove();},260);},2600);
+  };
+
+  /* rail collapse */
+  window.toggleRail=function(){
+    var app=document.querySelector('.app'); if(app)app.classList.toggle('nav-collapsed');
+  };
+
+  /* toggle switches */
+  document.addEventListener('click',function(e){
+    var sw=e.target.closest('.sw'); if(sw && !sw.dataset.locked){sw.classList.toggle('on');}
+  });
+
+  /* sub-view nav switching (data-view -> #view-<id>) */
+  window.showView=function(id){
+    document.querySelectorAll('.nav-item[data-view]').forEach(function(n){n.classList.toggle('active',n.dataset.view===id);});
+    document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active',v.id==='view-'+id);});
+    var vp=document.querySelector('.viewport'); if(vp)vp.scrollTop=0;
+    try{ if(parent!==window) parent.postMessage({axx:'subview',view:id},'*'); }catch(_){}
+  };
+  document.addEventListener('click',function(e){
+    var n=e.target.closest('.nav-item[data-view]'); if(n){showView(n.dataset.view);}
+  });
+
+  /* drawer helpers */
+  window.openDrawer=function(id){
+    var ov=document.getElementById('ov'),d=document.getElementById(id);
+    if(ov)ov.classList.add('show'); if(d)d.classList.add('show');
+  };
+  window.closeDrawer=function(){
+    document.querySelectorAll('.drawer.show').forEach(function(d){d.classList.remove('show');});
+    var ov=document.getElementById('ov'); if(ov)ov.classList.remove('show');
+  };
+  document.addEventListener('click',function(e){ if(e.target.id==='ov')closeDrawer(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape')closeDrawer(); });
+
+  /* favourites (in-memory) */
+  window.addFav=function(label){ window.toast('Pinned “'+label+'” to favourites'); };
+})();
+
+</script>
+<script>
+/* ===================== Physical Setup ===================== */
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var svgI=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">'+p+'</svg>';};
+
+  /* ---- flag gradients (decorative) ---- */
+  var FLAG={
+    BE:'linear-gradient(90deg,#2a2a2a 33%,#ffd24a 33% 66%,#c8102e 66%)',
+    NL:'linear-gradient(#ae1c28 33%,#fff 33% 66%,#21468b 66%)',
+    DE:'linear-gradient(#111 33%,#dd0000 33% 66%,#ffce00 66%)',
+    FR:'linear-gradient(90deg,#0055a4 33%,#fff 33% 66%,#ef4135 66%)',
+    GB:'linear-gradient(135deg,#012169,#fff 45%,#c8102e 55%,#012169)',
+    IE:'linear-gradient(90deg,#169b62 33%,#fff 33% 66%,#ff883e 66%)'
+  };
+  var COUNTRIES=[
+    {code:'BE',name:'Belgium',tz:'CET (UTC+1)',cal:'BE — Federal',res:'EU / GDPR',sites:5,ids:4120,status:'ok'},
+    {code:'NL',name:'Netherlands',tz:'CET (UTC+1)',cal:'NL — National',res:'EU / GDPR',sites:3,ids:2310,status:'ok'},
+    {code:'DE',name:'Germany',tz:'CET (UTC+1)',cal:'DE — Bayern',res:'EU / GDPR',sites:2,ids:1980,status:'ok'},
+    {code:'FR',name:'France',tz:'CET (UTC+1)',cal:'FR — National',res:'EU / GDPR',sites:1,ids:640,status:'ok'},
+    {code:'GB',name:'United Kingdom',tz:'GMT (UTC+0)',cal:'UK — England & Wales',res:'UK GDPR',sites:2,ids:1340,status:'warn'},
+    {code:'IE',name:'Ireland',tz:'GMT (UTC+0)',cal:'IE — National',res:'EU / GDPR',sites:1,ids:420,status:'ok'}
+  ];
+
+  /* ---- floors carry a real zone layout ---- */
+  function zone(type,name,meta,x,y,w,h,extra){return Object.assign({type:type,name:name,meta:meta,x:x,y:y,w:w,h:h},extra||{});}
+  var HQ_GROUND=[
+    zone('checkin','Main Reception','Visitor check-in · desk 1–3',4,8,30,40,{doors:2,readers:3,cap:40,roles:['Reception','Security'],sched:'Mon–Fri 07:00–19:00'}),
+    zone('access','Lobby & Turnstiles','Speedgates · anti-passback',38,8,26,40,{doors:6,readers:12,cap:120,roles:['All staff','Escorted visitors'],sched:'24/7'}),
+    zone('meeting','Boardroom Aurora','12 seats · VC',68,8,28,24,{doors:1,readers:1,cap:12,roles:['Booked hosts'],sched:'By booking'}),
+    zone('meeting','Huddle North','4 seats',68,35,28,13,{doors:1,readers:1,cap:4,roles:['Any staff'],sched:'By booking'}),
+    zone('access','Open Office West','Desks 100–180',4,54,40,40,{doors:3,readers:5,cap:180,roles:['Staff · West dept'],sched:'Mon–Fri 06:00–22:00'}),
+    zone('secure','Server Room A','Tier-2 · dual-control',48,54,20,22,{doors:1,readers:2,cap:6,roles:['IT Infra','Facilities'],sched:'24/7 · audited'}),
+    zone('access','Café & Social','Badge-on-exit',72,54,24,40,{doors:2,readers:2,cap:60,roles:['All staff'],sched:'Mon–Fri 07:00–18:00'})
+  ];
+  var HQ_FLOOR2=[
+    zone('access','Engineering Floor','Desks 200–280',4,8,44,52,{doors:3,readers:6,cap:140,roles:['Engineering'],sched:'24/7'}),
+    zone('secure','Lab — Restricted','NDA · clean room',52,8,24,30,{doors:1,readers:2,cap:14,roles:['R&D cleared'],sched:'24/7 · audited'}),
+    zone('meeting','Focus Room 2A','6 seats',80,8,16,26,{doors:1,readers:1,cap:6,roles:['Any staff'],sched:'By booking'}),
+    zone('meeting','Focus Room 2B','6 seats',80,40,16,26,{doors:1,readers:1,cap:6,roles:['Any staff'],sched:'By booking'}),
+    zone('access','Quiet Library','Low-traffic',4,66,44,28,{doors:1,readers:1,cap:30,roles:['All staff'],sched:'Mon–Fri 08:00–20:00'}),
+    zone('meeting','Town Hall','60 seats · all-hands',52,44,44,50,{doors:2,readers:2,cap:60,roles:['Booked · escorted'],sched:'By booking'})
+  ];
+  function genFloor(seed){
+    var r=seed*2654435761%100/100;
+    return [
+      zone('access','Workspace '+(seed),'Open desks',5,8,42,44,{doors:2,readers:4,cap:80+Math.round(r*60),roles:['Staff'],sched:'24/7'}),
+      zone('meeting','Meet '+(seed)+'A','8 seats',52,8,20,22,{doors:1,readers:1,cap:8,roles:['Any staff'],sched:'By booking'}),
+      zone('meeting','Meet '+(seed)+'B','4 seats',76,8,20,22,{doors:1,readers:1,cap:4,roles:['Any staff'],sched:'By booking'}),
+      zone('access','Collaboration '+(seed),'Hot-desks',52,36,44,26,{doors:1,readers:2,cap:40,roles:['Staff'],sched:'Mon–Fri'}),
+      zone('checkin','Floor reception','Local check-in',5,58,42,36,{doors:1,readers:2,cap:20,roles:['Reception'],sched:'Mon–Fri 08:00–18:00'})
+    ];
+  }
+
+  var ESTATE=[
+    {id:'be',lvl:'country',code:'BE',name:'Belgium',children:[
+      {id:'be-hq',lvl:'site',name:'Brussels HQ',code:'BRU-HQ',addr:'Rue de la Loi 200, 1040 Brussels',children:[
+        {id:'be-hq-a',lvl:'building',name:'Tower A',children:[
+          {id:'be-hq-a-g',lvl:'floor',name:'Ground floor',zones:HQ_GROUND},
+          {id:'be-hq-a-1',lvl:'floor',name:'Level 1',zones:genFloor(1)},
+          {id:'be-hq-a-2',lvl:'floor',name:'Level 2',zones:HQ_FLOOR2},
+          {id:'be-hq-a-3',lvl:'floor',name:'Level 3',zones:genFloor(3)}
+        ]},
+        {id:'be-hq-b',lvl:'building',name:'Tower B',children:[
+          {id:'be-hq-b-g',lvl:'floor',name:'Ground floor',zones:genFloor(7)},
+          {id:'be-hq-b-1',lvl:'floor',name:'Level 1',zones:genFloor(8)}
+        ]}
+      ]},
+      {id:'be-ant',lvl:'site',name:'Antwerp Hub',code:'ANT-01',addr:'Noorderlaan 98, 2030 Antwerp',children:[
+        {id:'be-ant-1',lvl:'building',name:'Main',children:[
+          {id:'be-ant-1-g',lvl:'floor',name:'Warehouse floor',zones:genFloor(11)},
+          {id:'be-ant-1-1',lvl:'floor',name:'Office mezzanine',zones:genFloor(12)}
+        ]}
+      ]},
+      {id:'be-gnt',lvl:'site',name:'Ghent Office',code:'GNT-01',addr:'Korenmarkt 16, 9000 Ghent',children:[
+        {id:'be-gnt-1',lvl:'building',name:'Canal House',children:[{id:'be-gnt-1-1',lvl:'floor',name:'Level 1',zones:genFloor(5)}]}
+      ]}
+    ]},
+    {id:'nl',lvl:'country',code:'NL',name:'Netherlands',children:[
+      {id:'nl-ams',lvl:'site',name:'Amsterdam Campus',code:'AMS-01',addr:'Zuidas, 1082 Amsterdam',children:[
+        {id:'nl-ams-1',lvl:'building',name:'Zuid',children:[
+          {id:'nl-ams-1-g',lvl:'floor',name:'Ground floor',zones:genFloor(21)},
+          {id:'nl-ams-1-1',lvl:'floor',name:'Level 1',zones:genFloor(22)}
+        ]}
+      ]},
+      {id:'nl-rtm',lvl:'site',name:'Rotterdam Port Office',code:'RTM-01',addr:'Wilhelminakade 909, 3072 Rotterdam',children:[
+        {id:'nl-rtm-1',lvl:'building',name:'Portside',children:[{id:'nl-rtm-1-1',lvl:'floor',name:'Operations floor',zones:genFloor(25)}]}
+      ]}
+    ]},
+    {id:'de',lvl:'country',code:'DE',name:'Germany',children:[
+      {id:'de-muc',lvl:'site',name:'Munich Tech Centre',code:'MUC-01',addr:'Leopoldstraße 21, 80802 Munich',children:[
+        {id:'de-muc-1',lvl:'building',name:'Innovationshaus',children:[
+          {id:'de-muc-1-g',lvl:'floor',name:'Ground floor',zones:genFloor(31)},
+          {id:'de-muc-1-1',lvl:'floor',name:'Level 1',zones:genFloor(32)}
+        ]}
+      ]}
+    ]},
+    {id:'gb',lvl:'country',code:'GB',name:'United Kingdom',children:[
+      {id:'gb-lon',lvl:'site',name:'London Bridge',code:'LON-01',addr:'More London Pl, SE1 2DB',children:[
+        {id:'gb-lon-1',lvl:'building',name:'Riverside',children:[{id:'gb-lon-1-3',lvl:'floor',name:'Level 3',zones:genFloor(41)}]}
+      ]}
+    ]}
+  ];
+
+  var ICON={country:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18"/>',
+    site:'<path d="M3 21h18M5 21V7l7-4 7 4v14"/>',
+    building:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2"/>',
+    floor:'<rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M3 12h18"/>'};
+
+  function countFloors(node){if(node.lvl==='floor')return 1;return (node.children||[]).reduce(function(a,c){return a+countFloors(c);},0);}
+  function countZones(node){if(node.lvl==='floor')return (node.zones||[]).length;return (node.children||[]).reduce(function(a,c){return a+countZones(c);},0);}
+
+  /* ----- tree ----- */
+  var selectedFloor=null, selectedZone=0;
+  function treeNode(node,depth){
+    var hasK=node.children&&node.children.length, isFloor=node.lvl==='floor';
+    var ct = isFloor ? (node.zones||[]).length+' zones' : (node.lvl==='country'? node.children.length+' sites' : (node.lvl==='site'? countFloors(node)+' floors':''));
+    var open = depth<1?'open':'';
+    var html='<div class="tnode">';
+    html+='<div class="trow lvl-'+node.lvl+' '+open+'" data-id="'+node.id+'" data-floor="'+(isFloor?1:0)+'">';
+    html+= hasK?'<svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6l6 6-6 6"/></svg>':'<span style="width:14px;flex:none"></span>';
+    html+='<span class="ti">'+svgI(ICON[node.lvl])+'</span><span>'+node.name+'</span>'+(ct?'<span class="ct">'+ct+'</span>':'')+'</div>';
+    if(hasK){html+='<div class="tchildren '+open+'">';node.children.forEach(function(c){html+=treeNode(c,depth+1);});html+='</div>';}
+    html+='</div>';
+    return html;
+  }
+  function renderTree(){
+    $('tree').innerHTML=ESTATE.map(function(n){return treeNode(n,0);}).join('');
+    $('tree').querySelectorAll('.trow').forEach(function(row){
+      row.addEventListener('click',function(e){
+        e.stopPropagation();
+        var kids=row.parentElement.querySelector('.tchildren');
+        if(kids){row.classList.toggle('open');kids.classList.toggle('open');}
+        if(row.dataset.floor==='1'){selectFloor(row.dataset.id);}
+      });
+    });
+  }
+  window.expandAll=function(){$('tree').querySelectorAll('.trow').forEach(function(r){r.classList.add('open');});$('tree').querySelectorAll('.tchildren').forEach(function(c){c.classList.add('open');});};
+
+  function findFloor(id){
+    var path=[];
+    function walk(nodes,trail){
+      for(var i=0;i<nodes.length;i++){var n=nodes[i];var t=trail.concat([n]);
+        if(n.id===id){path=t;return true;}
+        if(n.children&&walk(n.children,t))return true;}
+      return false;
+    }
+    walk(ESTATE,[]);return path;
+  }
+
+  function selectFloor(id){
+    selectedFloor=id;selectedZone=0;
+    $('tree').querySelectorAll('.trow').forEach(function(r){r.classList.toggle('sel',r.dataset.id===id);});
+    var path=findFloor(id),floor=path[path.length-1];
+    var crumb=path.map(function(p,i){return i===path.length-1?'<b>'+p.name+'</b>':p.name;}).join(' <span class="faint">/</span> ');
+    $('canvas-crumb').innerHTML=crumb;
+    $('canvas-title').textContent=floor.name+' — zone map';
+    renderFloor(floor);
+  }
+
+  function renderFloor(floor){
+    var zones=floor.zones||[];
+    $('floor').innerHTML=zones.map(function(z,i){
+      var dr='';var n=Math.min(z.doors||0,4);
+      for(var d=0;d<n;d++){var dx=10+d*22;dr+='<span class="dr" style="left:'+dx+'%;bottom:-4px"></span>';}
+      return '<div class="zone '+z.type+(i===selectedZone?' sel':'')+'" data-z="'+i+'" style="left:'+z.x+'%;top:'+z.y+'%;width:'+z.w+'%;height:'+z.h+'%">'+
+        '<span class="zn">'+z.name+'</span><span class="zm">'+z.meta+'</span>'+dr+'</div>';
+    }).join('');
+    $('floor').querySelectorAll('.zone').forEach(function(el){
+      el.addEventListener('click',function(){selectedZone=+el.dataset.z;renderFloor(floor);renderZinfo(floor);});
+    });
+    renderZinfo(floor);
+  }
+
+  function renderZinfo(floor){
+    var z=(floor.zones||[])[selectedZone];if(!z){$('zinfo').innerHTML='';return;}
+    var typeLabel={checkin:'Check-in zone',access:'Access zone',meeting:'Meeting room',secure:'Secure zone'}[z.type];
+    $('zinfo').innerHTML='<div class="zi-h"><div class="eyebrow">'+typeLabel+'</div><h3>'+z.name+'</h3></div>'+
+      '<div class="zi-body">'+
+      stat('Doors',z.doors)+stat('Readers',z.readers)+stat('Capacity',(z.cap||'—')+(z.cap?' people':''))+stat('Schedule',z.sched)+
+      '<div class="zi-list"><div class="eyebrow" style="margin:14px 0 4px">Who can enter</div>'+
+      (z.roles||[]).map(function(r){return '<div class="zl-row"><span class="dot" style="background:var(--accent)"></span>'+r+'</div>';}).join('')+
+      '</div>'+
+      '<button class="btn sm" style="margin-top:16px;width:100%;justify-content:center" onclick="toast(\'Opening zone policy…\')">Edit zone policy</button>'+
+      '</div>';
+  }
+  function stat(l,v){return '<div class="zi-stat"><span class="l">'+l+'</span><span class="v">'+v+'</span></div>';}
+
+  function renderTopoMetrics(){
+    var sites=0,floors=0,zones=0,rooms=0;
+    function walk(n){if(n.lvl==='site')sites++;if(n.lvl==='floor'){floors++;(n.zones||[]).forEach(function(z){zones++;if(z.type==='meeting')rooms++;});}(n.children||[]).forEach(walk);}
+    ESTATE.forEach(walk);
+    var m=[['i-blue','<path d="M3 21h18M5 21V7l7-4 7 4v14"/>','14','Locations / sites','+2 this quarter','good'],
+      ['i-green','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/>','38','Access zones','synced from 4 agents','info'],
+      ['i-gold','<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8"/>','52','Meeting rooms','78% booked today','info'],
+      ['i-red','<path d="M5 21V4h12v17"/>','9','Doors needing attention','3 offline · 6 legacy','warn']];
+    $('topo-metrics').innerHTML=m.map(function(x){return '<div class="metric"><div class="ico '+x[0]+'">'+svgI(x[1])+'</div><div class="delta '+x[5]+'">'+x[4]+'</div><div class="v">'+x[2]+'</div><div class="k">'+x[3]+'</div></div>';}).join('');
+  }
+
+  /* ===================== data-driven views ===================== */
+  function flagChip(code,name){return '<span class="cflag"><span class="flag" style="background:'+FLAG[code]+'"></span>'+(name||code)+'</span>';}
+
+  function renderCountries(){
+    $('m-countries').innerHTML=pageHead('Configuration','Countries','Each country sets its own time zone, holiday calendar and data-residency regime. These cascade down to every site and access schedule beneath it.',
+      '<button class="btn primary" onclick="openDrawer(\'dw-site\')">'+plus()+'Add country</button>')+
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Country</th><th>Sites</th><th>Identities</th><th>Time zone</th><th>Holiday calendar</th><th>Data residency</th><th>Status</th></tr></thead><tbody>'+
+      COUNTRIES.map(function(c){
+        return '<tr><td>'+flagChip(c.code,c.name)+'</td><td class="mono">'+c.sites+'</td><td class="mono">'+c.ids.toLocaleString()+'</td><td>'+c.tz+'</td><td>'+c.cal+'</td><td>'+c.res+'</td><td>'+(c.status==='warn'?'<span class="st warn">Review residency</span>':'<span class="st ok">Configured</span>')+'</td></tr>';
+      }).join('')+'</tbody></table></div>';
+  }
+
+  function renderLocations(){
+    var sites=[];ESTATE.forEach(function(c){(c.children||[]).forEach(function(s){
+      var bld=(s.children||[]).length,fl=countFloors(s),zn=countZones(s);
+      var occ=40+Math.round((s.name.length*7)%55);
+      sites.push({country:c.code,name:s.name,code:s.code,addr:s.addr,bld:bld,fl:fl,zn:zn,occ:occ});
+    });});
+    $('m-locations').innerHTML=pageHead('Facilities','Locations','Every physical site, its buildings and floors. Occupancy is live from today\u2019s badge events.',
+      '<button class="btn primary" onclick="openDrawer(\'dw-site\')">'+plus()+'Add location</button>')+
+      '<div class="cardgrid">'+sites.map(function(s){
+        return '<div class="lcard" onclick="showView(\'topology\')">'+
+        '<div class="lc-top"><div><h4>'+s.name+'</h4><div class="addr">'+flagChip(s.country)+' · '+s.addr+'</div></div><span class="tag n">'+s.code+'</span></div>'+
+        '<div class="lc-stats"><div class="lc-stat"><div class="n">'+s.bld+'</div><div class="l">Buildings</div></div><div class="lc-stat"><div class="n">'+s.fl+'</div><div class="l">Floors</div></div><div class="lc-stat"><div class="n">'+s.zn+'</div><div class="l">Zones</div></div></div>'+
+        '<div class="lc-bar"><i style="width:'+s.occ+'%"></i></div>'+
+        '</div>';
+      }).join('')+'</div>';
+  }
+
+  function renderCheckin(){
+    var rows=[['Brussels HQ · Main Reception','BE','3 desks','Self-service kiosk + host notify','Mon–Fri 07:00–19:00','ok','Open'],
+      ['Antwerp Hub · Gatehouse','BE','1 desk','Manual sign-in · ID scan','Mon–Sat 06:00–20:00','ok','Open'],
+      ['Amsterdam Campus · Lobby','NL','2 desks','Self-service kiosk','Mon–Fri 08:00–18:00','ok','Open'],
+      ['Munich Tech · Empfang','DE','2 desks','Host-escort required','Mon–Fri 08:00–17:00','ok','Open'],
+      ['London Bridge · Front of House','GB','2 desks','Pre-registration only','Mon–Fri 08:00–18:00','warn','Reduced cover'],
+      ['Rotterdam Port · Security Gate','NL','1 desk','24/7 manned','24/7','ok','Open']];
+    $('m-checkin').innerHTML=pageHead('Spaces','Check-in zones','Where visitors are received and badged. These connect straight to Visitor Management — a host invite routes the guest to the right desk.',
+      '<button class="btn primary" onclick="toast(\'New check-in zone\')">'+plus()+'New check-in zone</button>')+
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Check-in zone</th><th>Country</th><th>Desks</th><th>Mode</th><th>Hours</th><th>Status</th></tr></thead><tbody>'+
+      rows.map(function(r){return '<tr><td class="b">'+r[0]+'</td><td>'+flagChip(r[1])+'</td><td>'+r[2]+'</td><td class="muted">'+r[3]+'</td><td class="mono">'+r[4]+'</td><td><span class="st '+r[5]+'">'+r[6]+'</span></td></tr>';}).join('')+
+      '</tbody></table></div>';
+  }
+
+  function renderZones(){
+    var ZT=[['Lobby & Turnstiles','Brussels HQ · GF','access','6','24/7','All staff, escorted visitors','ok','Origo'],
+      ['Server Room A','Brussels HQ · GF','secure','1','24/7 audited','IT Infra, Facilities','ok','Lenel'],
+      ['Lab — Restricted','Brussels HQ · L2','secure','1','24/7 audited','R&D cleared','ok','Lenel'],
+      ['Engineering Floor','Brussels HQ · L2','access','3','24/7','Engineering','ok','Origo'],
+      ['Open Office West','Brussels HQ · GF','access','3','06:00–22:00','Staff · West dept','ok','Origo'],
+      ['Warehouse Floor','Antwerp Hub','access','4','24/7','Logistics, Contractors','warn','Lenel'],
+      ['Operations Floor','Rotterdam Port','access','2','24/7','Port ops','ok','dormakaba'],
+      ['Innovation Lab','Munich Tech','secure','2','07:00–20:00','R&D · DE cleared','ok','Origo'],
+      ['Riverside L3','London Bridge','access','2','07:00–21:00','UK staff','warn','UniPass']];
+    $('m-zones').innerHTML=pageHead('Spaces','Access zones','A zone groups doors under one access policy. Access zones are pushed from your connected access-control systems — Axxession mirrors them and maps people onto them in Identity Lifecycle.',
+      '<button class="btn" onclick="toast(\'Syncing zones from 4 agents…\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:16px;height:16px"><path d="M21 12a9 9 0 1 1-3-6.7M21 3v6h-6"/></svg>Sync from agents</button>')+
+      '<div class="synced-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a9 9 0 1 1-3-6.7M21 3v6h-6"/></svg><div>These <b>38 zones</b> are synced from <b>4 access-control agents</b> (Origo, Lenel, dormakaba, UniPass). Edit the source policy in the PAC system or in <b>Settings → Integrations</b>; changes flow back here automatically. Zones are read-only in Axxession.</div></div>'+
+      '<div class="toolbar"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Filter zones…" oninput="window.__zfilter(this.value)"></label>'+
+      '<button class="chip-f active">All</button><button class="chip-f">Access</button><button class="chip-f">Secure</button></div>'+
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Zone</th><th>Location</th><th>Type</th><th>Doors</th><th>Schedule</th><th>Who can enter</th><th>Source</th><th>Status</th></tr></thead><tbody id="zbody">'+
+      ZT.map(zrow).join('')+'</tbody></table></div>';
+    window.__zfilter=function(q){q=q.toLowerCase();$('zbody').innerHTML=ZT.filter(function(r){return (r[0]+r[1]+r[5]+r[7]).toLowerCase().indexOf(q)>-1;}).map(zrow).join('');};
+  }
+  function zrow(r){var tag=r[2]==='secure'?'<span class="tag r">Secure</span>':'<span class="tag g">Access</span>';
+    var src='<span class="srcpill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 1 1-3-6.7M21 3v6h-6"/></svg>'+r[7]+'</span>';
+    return '<tr><td class="b">'+r[0]+'</td><td class="muted">'+r[1]+'</td><td>'+tag+'</td><td class="mono">'+r[3]+'</td><td class="mono">'+r[4]+'</td><td class="muted">'+r[5]+'</td><td>'+src+'</td><td><span class="st '+r[6]+'">'+(r[6]==='warn'?'Policy drift':'Healthy')+'</span></td></tr>';}
+
+  function renderRooms(){
+    var EQ={vc:['<path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>','Video'],
+      screen:['<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/>','Display'],
+      board:['<rect x="3" y="3" width="18" height="14" rx="1"/>','Whiteboard'],
+      phone:['<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.7 2.8a2 2 0 0 1-.5 1.9L8 10a16 16 0 0 0 6 6l1.6-1.3a2 2 0 0 1 1.9-.5l2.8.7A2 2 0 0 1 22 16.9z"/>','Conference phone']};
+    var rooms=[['Boardroom Aurora','Brussels HQ · GF',12,['vc','screen','board'],'busy','In use · until 15:30'],
+      ['Huddle North','Brussels HQ · GF',4,['screen'],'free','Available'],
+      ['Town Hall','Brussels HQ · L2',60,['vc','screen','phone'],'free','Available'],
+      ['Focus Room 2A','Brussels HQ · L2',6,['screen','board'],'busy','In use · until 14:00'],
+      ['Innovation Pit','Munich Tech',16,['vc','screen','board'],'free','Available'],
+      ['Canal View','Ghent Office',8,['screen','phone'],'free','Available'],
+      ['Portside Brief','Rotterdam Port',10,['vc','phone'],'busy','In use · until 16:15'],
+      ['Riverside Suite','London Bridge',20,['vc','screen','board','phone'],'free','Available']];
+    $('m-rooms').innerHTML=pageHead('Spaces','Meeting rooms','Bookable rooms with their equipment and live status. Each sits inside an access zone, so booking a room can grant the host\u2019s guest a one-time door pass.',
+      '<button class="btn primary" onclick="toast(\'New room\')">'+plus()+'Add room</button>')+
+      '<div class="cardgrid">'+rooms.map(function(r){
+        var st=r[4]==='busy'?'<span class="st bad">'+r[5]+'</span>':'<span class="st ok">'+r[5]+'</span>';
+        var eq=r[3].map(function(k){return '<span>'+svgI(EQ[k][0])+EQ[k][1]+'</span>';}).join('');
+        return '<div class="lcard room"><div class="lc-top"><div><h4>'+r[0]+'</h4><div class="addr">'+r[1]+'</div></div><span class="cap">'+r[2]+' seats</span></div>'+
+        '<div class="eqp">'+eq+'</div><div style="padding:0 17px 16px">'+st+'</div></div>';
+      }).join('')+'</div>';
+  }
+
+  function renderDoors(){
+    var TECH={'DESFire EV3':'g','SEOS':'g','iCLASS legacy':'gold','125kHz Prox':'r','Mobile NFC':'g'};
+    var doors=[['HQ-GF-01 Main entrance','Lobby & Turnstiles','SEOS','online','BRU-HQ'],
+      ['HQ-GF-07 Server Room A','Server Room A','DESFire EV3','online','BRU-HQ'],
+      ['HQ-L2-03 Lab door','Lab — Restricted','DESFire EV3','online','BRU-HQ'],
+      ['ANT-WH-02 Loading bay','Warehouse Floor','iCLASS legacy','online','ANT-01'],
+      ['ANT-WH-05 Yard gate','Warehouse Floor','125kHz Prox','offline','ANT-01'],
+      ['LON-L3-01 Riverside','Riverside L3','125kHz Prox','offline','LON-01'],
+      ['MUC-GF-02 Empfang','Innovation Lab','SEOS','online','MUC-01'],
+      ['AMS-GF-04 Side entrance','Lobby','Mobile NFC','online','AMS-01'],
+      ['HQ-GF-09 Café exit','Café & Social','iCLASS legacy','degraded','BRU-HQ']];
+    $('m-doors').innerHTML=pageHead('Spaces','Doors & readers','Every controlled door and the reader that protects it. Legacy and offline readers surface here first — they\u2019re the weak points the rest of the platform plans around.',
+      '<button class="btn">'+svgI('<path d="M21 12a9 9 0 1 1-3-6.7M21 3v6h-6"/>')+'Sync fleet</button>')+
+      '<div class="metrics" style="grid-template-columns:repeat(4,1fr)">'+
+      mini('i-green','61','Online','<path d="M20 6 9 17l-5-5"/>')+mini('i-red','3','Offline','<path d="M18 6 6 18M6 6l12 12"/>')+mini('i-gold','6','Legacy tech','<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>')+mini('i-blue','70','Total doors','<rect x="5" y="3" width="14" height="18" rx="1.5"/>')+'</div>'+
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Door</th><th>Zone</th><th>Reader tech</th><th>Site</th><th>Status</th></tr></thead><tbody>'+
+      doors.map(function(d){
+        var stt=d[3]==='online'?'<span class="st ok">Online</span>':(d[3]==='offline'?'<span class="st bad">Offline</span>':'<span class="st warn">Degraded</span>');
+        var tt='<span class="tag '+(TECH[d[2]]||'n')+'">'+d[2]+'</span>';
+        return '<tr><td class="b mono">'+d[0]+'</td><td class="muted">'+d[1]+'</td><td>'+tt+'</td><td class="mono">'+d[4]+'</td><td>'+stt+'</td></tr>';
+      }).join('')+'</tbody></table></div>';
+  }
+  function mini(cls,v,k,p){return '<div class="metric"><div class="ico '+cls+'">'+svgI(p)+'</div><div class="v">'+v+'</div><div class="k">'+k+'</div></div>';}
+
+  function renderCalendars(){
+    var cal=[['Belgium · Federal','BE',['New Year','Easter Monday','Labour Day','Ascension','Whit Monday','Belgian Nat. Day','Assumption','All Saints','Armistice','Christmas'],10],
+      ['Netherlands · National','NL',['Nieuwjaar','Goede Vrijdag','Pasen','Koningsdag','Bevrijdingsdag','Hemelvaart','Pinksteren','Kerst'],8],
+      ['Germany · Bayern','DE',['Neujahr','Heilige Drei Könige','Karfreitag','Ostern','Tag der Arbeit','Fronleichnam','Mariä Himmelfahrt','Weihnachten'],13],
+      ['United Kingdom · England & Wales','GB',['New Year','Good Friday','Easter Monday','Early May BH','Spring BH','Summer BH','Christmas','Boxing Day'],8]];
+    $('m-calendars').innerHTML=pageHead('Config','Holiday calendars','Holidays bend access schedules — a "weekdays" rule won\u2019t open a door on a public holiday unless you say so. Calendars are set per country and inherited by its sites.',
+      '<button class="btn primary" onclick="toast(\'New calendar\')">'+plus()+'New calendar</button>')+
+      '<div class="cardgrid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">'+
+      cal.map(function(c){
+        return '<div class="lcard"><div class="lc-top"><div><h4>'+flagChip(c[1])+'</h4><div class="addr">'+c[0]+'</div></div><span class="tag b">'+c[3]+' days/yr</span></div>'+
+        '<div style="padding:4px 17px 16px;display:flex;gap:6px;flex-wrap:wrap">'+c[2].slice(0,7).map(function(h){return '<span class="tag n">'+h+'</span>';}).join('')+'<span class="tag n">+'+(c[2].length-7>0?c[2].length-7:0)+' more</span></div></div>';
+      }).join('')+'</div>';
+  }
+
+  /* helpers */
+  function pageHead(eye,title,desc,actions){return '<div class="page-head"><div><div class="eyebrow">'+eye+'</div><h1>'+title+'</h1><p>'+desc+'</p></div><div class="head-actions">'+(actions||'')+'</div></div>';}
+  function plus(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>';}
+
+  /* lazy render on view switch */
+  var rendered={};
+  var renderers={countries:renderCountries,locations:renderLocations,checkin:renderCheckin,zones:renderZones,rooms:renderRooms,doors:renderDoors,calendars:renderCalendars};
+  function ensure(view){if(renderers[view]&&!rendered[view]){renderers[view]();rendered[view]=true;}}
+  document.addEventListener('click',function(e){var n=e.target.closest('.nav-item[data-view]');if(n)ensure(n.dataset.view);});
+  document.querySelectorAll('.fav-chip').forEach(function(f){f.addEventListener('click',function(){setTimeout(function(){['zones','doors'].forEach(ensure);},10);});});
+
+  /* init */
+  renderTree();renderTopoMetrics();selectFloor('be-hq-a-g');
+})();
+
+</script>
+</body>
+</html>
